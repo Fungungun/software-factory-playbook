@@ -55,3 +55,16 @@ Software factory、持久角色席位、Beads（版本化 issue tracker + 知识
 - [ ] Shopify 2025 年 AI 使用备忘录原文
 - [ ] "Tokens per merged change" 有没有公开的行业基准
 - [ ] 振荡问题有没有控制论/排队论角度的已有研究
+
+## 核实更新（2026-12-02）
+
+关键更正摘要：
+- Yegge 数字（18–20 席位、400–600 → 14 条围栏、230–300 个变更/天、18 个月到两年）已在 SE Daily #1980 transcript 中核实（B）；过量产出的功能被判为 "garbage" 并回滚。
+- 512GB Mac Studio 的说法**未核实**。
+- 约 150 万美元/年是按 API 标价折算的用量，同一访谈里实际支出约 5,000–12,000 美元/月，**不能当成本基准**（D）。
+- Lütke（David Senra 访谈 transcript，2026-11-22，升为 B）："10–100 倍"指 PR 合并**速率**；"周末重写"他本人说是比喻；"verification engineering" 和四步法核实；"6–12 个月"是全行业预测、语境是网络安全；"2,000 美元"指一个假设的数据库层 Rust 重写，不是每次重写的成本。
+- 验证阶梯要补三级：对照遗留系统的差分/双跑 + 数据对账；held-out 测试 + 对测试本身做变异分析；人工审核 spec/定理陈述。
+
+本卡部分论断已对照一手来源核实或更正，详见文献综述附录 A：
+`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes"。
+以综述为准，本卡上面的原始表格保留作历史记录。

@@ -47,3 +47,9 @@
 
 - [ ] Java/Maven/Gradle 生态的对应方案（原件偏 Rust/JS/Python）：Gradle build cache、Gradle Enterprise/Develocity、Maven build cache extension —— 与 [internal project] 类场景直接相关
 - [ ] 被评估的那篇原始网帖的链接
+
+## 核实更新（2026-12-02）
+
+本卡部分论断已对照一手来源核实或更正，详见文献综述附录 A：
+`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes"。
+以综述为准，本卡上面的原始表格保留作历史记录。

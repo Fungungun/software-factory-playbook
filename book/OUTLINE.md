@@ -4,6 +4,8 @@ Working title: **The Software Factory: Rebuilding Legacy Systems with AI Agents*
 
 Audience: senior engineers, architects and engineering leaders who own a large legacy codebase and are being asked to "modernize it with AI".
 
+Thesis (from the literature review, `research/literature-review/reports/`): **verification, not generation, now gates legacy modernization.** Agents can write most of a large migration, but only when there is an executable oracle they cannot change. Model progress absorbs prompt and planning scaffolding; it does not absorb the oracle, the spec, the build/CI control plane, or output governance. Being "AI-ready" means being verifiable.
+
 Promise: after reading, you can plan, run, verify and cost a factory-driven modernization of a multi-million-line system — and know where it breaks.
 
 ---

@@ -22,3 +22,9 @@ KB-0001 "Why multi-agent" 一节的提纲版，外加一套 Java 现代化的角
 ## 待核实 / 待追溯
 
 - 无独立论断，以 KB-0001 为准
+
+## 核实更新（2026-12-02）
+
+本卡部分论断已对照一手来源核实或更正，详见文献综述附录 A：
+`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes"。
+以综述为准，本卡上面的原始表格保留作历史记录。
