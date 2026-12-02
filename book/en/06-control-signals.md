@@ -148,7 +148,7 @@ A judge that cannot fail is worse than no judge, because it produces confident f
 2. Use adversarial agents to check that rewritten tests do not **weaken** assertions.
 3. Validate the judge by confirming it **passes on the original** and **fails on deliberately broken code**.
 
-Step 3 is mutation analysis applied to the oracle. For a Java slice, run a mutation tool (PIT is the standard choice as of December 2026) against the *legacy* implementation with the slice's oracle, and record the mutation score. That number is the oracle's strength for that slice. It decides which risk tier the slice can be verified at (Section 6.5).
+Step 3 is mutation analysis applied to the oracle. For a Java slice, run a mutation tool (for example PIT) against the *legacy* implementation with the slice's oracle, and record the mutation score. That number is the oracle's strength for that slice. It decides which risk tier the slice can be verified at (Section 6.5).
 
 ### Control 4: Give the agent a legitimate exit
 

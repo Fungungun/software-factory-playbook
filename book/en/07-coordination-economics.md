@@ -33,7 +33,7 @@ Two observations follow.
 
 First, **reading dominates**. In the C-compiler run, every one of ~2,000 fresh sessions re-read enough of the repository, notes and test output to act; output was 7% of the token count. In Bun's run, output was under 1%. The work of an agent fleet is mostly comprehension, repeated for every session.
 
-Second, **caching is what makes the bill tolerable**. Bun's 72B cached reads and GitHub's 96% cache hit rate mean that most of the re-reading was billed at the provider's discounted cached-input rate (check your provider's current price sheet; as of December 2026 cached reads are priced well below uncached input across the major vendors). A harness that breaks cache prefixes, for example by putting timestamps or random ordering at the top of the context, can multiply the bill without changing the work.
+Second, **caching is what makes the bill tolerable**. Bun's 72B cached reads and GitHub's 96% cache hit rate mean that most of the re-reading was billed at the provider's discounted cached-input rate (cached reads are typically billed at a discount to uncached input; check your provider's current price sheet). A harness that breaks cache prefixes, for example by putting timestamps or random ordering at the top of the context, can multiply the bill without changing the work.
 
 ### Coordination multiplies the reading
 
@@ -318,7 +318,7 @@ The lesson of the example is in the last row. For a legacy modernization, the to
 
 - Anthropic, "Building a C compiler with a team of parallel Claudes", 5 Feb 2026 — https://www.anthropic.com/engineering/building-c-compiler
 - Anthropic, "How we built our multi-agent research system", 13 Jun 2025 — https://www.anthropic.com/engineering/multi-agent-research-system
-- Anthropic, "Agentic coding is straining CI: here's how we scaled test impact analysis at Anthropic", 2026 — https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
+- Anthropic, article on scaling test impact analysis under agentic CI load, 2026 — https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
 - Bun, "Rewriting Bun in Rust", 8 Jul 2026 — https://bun.com/blog/bun-in-rust
 - Claude Code docs, costs — https://code.claude.com/docs/en/costs
 - Cognition, "Don't Build Multi-Agents", 12 Jun 2025 — https://cognition.ai/blog/dont-build-multi-agents
@@ -328,7 +328,7 @@ The lesson of the example is in the last row. For a legacy modernization, the to
 - Faros AI, "AI Acceleration Whiplash" takeaways, 12 Apr 2026 — https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways
 - Faros AI, "The Speed Trap" takeaways, 18 Sep 2026 — https://www.faros.ai/blog/ai-speed-trap-takeaways
 - GitHub Blog, "Migrating the GitHub Copilot runtime to Rust using Copilot", Sep 2026 — https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
-- Google, "How is Google using AI for internal code migrations?", arXiv 2501.06972 — https://arxiv.org/abs/2501.06972
+- Google, experience report on LLM-assisted internal code migrations, arXiv 2501.06972 — https://arxiv.org/abs/2501.06972
 - Lütke on The Knowledge Project, transcript, Sep 2026 — https://fs.blog/knowledge-project-podcast/tobi-lutke-3/
 - METR, "We are Changing our Developer Productivity Experiment Design", 24 Feb 2026 — https://metr.org/blog/2026-02-24-uplift-update/
 - RepoMod-Bench, arXiv 2602.22518 — https://arxiv.org/abs/2602.22518
