@@ -64,7 +64,7 @@ flowchart LR
     V --> E{Evidence bundle complete?<br/>CI run ID, empty test diff,<br/>coverage delta}
     E -- yes --> M[Merge queue]
     E -- no --> R[Reject; count retry]
-    R -->|retries > cap| F
+    R -->|retries over cap| F
 ```
 
 *Reading the diagram: every arrow into "Merge queue" passes through something the implementer cannot edit or see. The only shortcut is the human-flag exit, which is cheap to take and visible when taken.*
