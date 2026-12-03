@@ -288,9 +288,9 @@ Not every unit needs every control. The table below maps the controls in this ch
 | Tier (Chapter 10) | Typical units | Required gates | Oracle strength required | Human involvement |
 |---|---|---|---|---|
 | 0 Mechanical | Recipe output, build-file edits with no behaviour change | Compile, unit tests, protected-path check, hack scan | Full CI green; recipe ID recorded | Sampled audit only |
-| 1 Local logic | Internal behaviour inside one unit, no contract change | Tier 0 + read-only characterization tests + held-out tranche + one fresh-context reviewer | Mutation score on legacy ≥ 60% for touched code | Sampled audit; full review on detector hit or reviewer disagreement |
-| 2 Contracts and interfaces | Public API, persistence, schemas, cross-service contracts | Tier 1 + differential vs legacy on replayed or recorded inputs + two diverse reviewers | Mutation ≥ 75%; held-out ≥ 25%; differential corpus covers every endpoint or job in the slice | Interface owner reviews every unit |
-| 3 Security, money, data loss; oracle and spec changes | Authorisation, money, regulated data; any change to the oracle; formal properties | Tier 2 + property tests on invariants; oracle and spec changes as separate units owned by the equivalence tester and reproduced against legacy | Mutation ≥ 85%; held-out ≥ 30% | Named human sign-off; humans review the statement itself, not only the proof |
+| 1 Local logic | Internal behaviour inside one unit, no contract change | Tier 0 + read-only characterization tests + held-out tranche + one fresh-context reviewer | Chapter 9 tier-1 mutation floor (60%) on touched legacy code | Sampled audit; full review on detector hit or reviewer disagreement |
+| 2 Contracts and interfaces | Public API, persistence, schemas, cross-service contracts | Tier 1 + differential vs legacy on replayed or recorded inputs + two diverse reviewers | Chapter 9 tier-2 floors (mutation 75%, held-out 25%); differential corpus covers every endpoint or job in the slice | Interface owner reviews every unit |
+| 3 Security, money, data loss; oracle and spec changes | Authorisation, money, regulated data; any change to the oracle; formal properties | Tier 2 + property tests on invariants; oracle and spec changes as separate units owned by the equivalence tester and reproduced against legacy | Chapter 9 tier-3 floors (mutation 85%, held-out 30%) | Named human sign-off; humans review the statement itself, not only the proof |
 
 Three rules sit on top of the table:
 

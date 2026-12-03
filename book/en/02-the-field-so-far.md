@@ -77,7 +77,7 @@ Table 2-1 is the core of this chapter: every significant public case found by th
 | **Microsoft** C/C++→Rust research; Windows to Clang/LLVM (2025–26) | Research programme; toolchain migration | ~30k lines with guidance (Sep 2025); Windows "several hundred million lines" to Clang/LLVM | Differential tests; held-out tests; formal specs (TLA+, F*, Lean, Verus) | None | Capability milestones Jan 2025 → Feb 2026 | "Significant automation" since Feb 2026 (no numbers) | No | B |
 | **DARPA TRACTOR** Round 1 (Oct 2026) | C→Rust, six teams, small programs | 150 Battery 01 tests; two milestone projects | Evaluator-run test batteries | Not reported | Best correctness 98.7%; mean failure 17.8%; static analysis more correct, LLMs more idiomatic | — | **Yes** | B |
 | **C→Rust re-test** (Nov 2026) | Re-execution of 11 LLM-based translators | 126 translations | Original C vs translation on fresh inputs | — | All 11 shipped defects: 160 defects in 126 translations; own checks accepted 86 | — | **Yes** | B |
-| **AWS Transform** (2025–26) | .NET, mainframe, VMware | ">15B lines analyzed" (cumulative) | Not described | None | — | ">3.5M hours saved" (cumulative marketing) | No | B as claim / D as evidence; unconfirmed |
+| **AWS Transform** (2025–26) | .NET, mainframe, VMware | ">15B lines analyzed" (cumulative) | Not described | None | — | ">3.5M hours saved" (cumulative marketing) | No | B as claim / D as evidence ([B](https://aws.amazon.com/migration-and-modernization/)); unconfirmed |
 
 Sources for each row are in the sections that follow and in the chapter's Sources list.
 

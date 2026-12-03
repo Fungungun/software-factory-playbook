@@ -121,9 +121,9 @@ For a slice to leave "needs oracle" and enter the factory (D, my thresholds; cal
 | Measure | Minimum to start | Notes |
 |---|---|---|
 | Legacy pass rate of characterization suite | 100% after normalization, on two consecutive runs | Anything less is noise or a broken oracle |
-| Mutation score on the slice's legacy code | **≥ 60%** (tier 1), **≥ 75%** (tier 2), **≥ 85%** (tier 3: money movement, authorisation, regulated logic) of non-equivalent mutants killed | The re-test's 20–91% range shows how wide real harnesses vary |
+| Mutation score on the slice's legacy code | At least Chapter 9's floor for the slice's highest tier (in this draft 60%, 75% and 85% at tiers 1, 2 and 3; money movement, authorisation and regulated logic are tier 3) | The re-test's 20–91% range shows how wide real harnesses vary |
 | Extracted rules with at least one executable | **≥ 90%**, and **100%** of rules marked `contract` | Rules without executables cannot gate |
-| Held-out tranche | **≥ 25%** of cases (tier 2) or **≥ 30%** (tier 3), stratified like the rest | Never visible to workers |
+| Held-out tranche | Chapter 9's share for the tier (in this draft 25% at tier 2, 30% at tier 3), stratified like the rest | Never visible to workers |
 | Write paths | Every table written by the slice has a reconciliation query or row-image comparison | Diffy-style replay does not cover writes |
 
 If a slice cannot reach these thresholds at reasonable cost, it stays out of the factory. That is a scheduling decision, not a failure.
@@ -298,12 +298,12 @@ owners:
   oracle: "<named verification engineer>"
 gate:
   legacy_suite_pass_rate: 1.00            # required: 1.00 on two runs
-  mutation_score: 0.78                    # required: >= 0.75 at tier 2 (0.60 tier 1, 0.85 tier 3)
+  mutation_score: 0.78                    # required: Chapter 9 floor for the tier (0.75 at tier 2)
   rules_total: 212
   rules_with_executable: 0.93             # required: >= 0.90; contracts 1.00
   contracts_with_executable: 1.00
   unknown_statements: 4                   # required: <= 5% of total, none on critical paths
-  heldout_fraction: 0.26                  # required: >= 0.25 at tier 2 (0.30 tier 3)
+  heldout_fraction: 0.26                  # required: Chapter 9 share for the tier (0.25 at tier 2)
   write_tables_with_reconciliation: 1.00  # required: 1.00
   normalizers_reviewed: 1.00              # required: 1.00
   oracle_write_protected: true

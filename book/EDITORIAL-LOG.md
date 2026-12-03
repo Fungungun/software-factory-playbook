@@ -124,3 +124,119 @@ Word counts exclude Sources (the basis used in `EDITORIAL-GUIDE.md`). Mermaid bl
 - The citation format is inconsistent. Ch 8, 9, 12, 13 and 14 use `([source](url); B)`. Ch 10 and 11 use `([B](url))`, as in the writing brief. This pass did not normalize it.
 - Ch 4 (outside this range) should be checked against Ch 9's mutation and held-out thresholds (see Ch 09 above).
 - `book/README.md` word counts and status were not updated by this pass.
+
+## Pass 1, chapters 00–07 (2026-12-03)
+
+Word counts exclude Sources and are `wc -w` counts, so table pipes count as words. Mermaid blocks were not changed. Every `[AUTHOR NOTE]` and `[LAB TODO]` was kept; counts match `book/README.md`. Every header now reads `<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->`. Cross-references: the first mention of each other chapter now reads "Chapter N, *Title*", checked against `book/README.md`. A script checked that every Sources entry is cited in the body and that every inline link appears in Sources. Citation format: the chapters already used `([B](url))` throughout, sometimes with a qualifier inside the link text (e.g. `[B, abstract only]`). Those formats were left as they were. The phrase "the reader's earlier notes" (KB-0001/0003) is now "the working notes behind this book". The bare "(KB-0002)" in Ch 5 is removed.
+
+### Preface: 1,451 → 1,552
+
+- **Additions:** The Part list now names each chapter with its title, which provides every first-mention cross-reference. Added a fifth grading rule: proposed thresholds are D.
+- **Factual corrections:** The thesis paragraph said the two ports "each moved roughly 500,000 to 800,000 lines in weeks for low six figures". It now gives the review's figures: Bun ported 535,496 lines of Zig in 11 days to merge for about $165k; GitHub took about 14.5 weeks for about $120k; each produced about 800k lines of Rust; both are self-reported.
+- **Open issues:** The Preface refers to an "Appendix B" for lab results, and Ch 5 refers to an "Appendix A" for a full work-unit template. Neither appendix is in the README chapter list.
+
+### Ch 01. The legacy wall: 6,310 → 6,115
+
+- **Main cuts:**
+  - The 1.5 per-line token cost table is cut to two sentences: $0.14–0.31 per line and about $0.7–1.6M for 5M lines (D), pointing to Ch 7 and Ch 12.
+  - The Diffy/Scientist mechanics in the 1.3 fix are now one sentence pointing to Ch 9.
+  - Faros and DORA in 1.6 are now one sentence pointing to Ch 10.
+  - The METR RCT in 1.8 is now two sentences pointing to Ch 10.
+  - The Microsoft timeline in Gen 4 is now one sentence pointing to Ch 2.
+  - The Wakefield survey paragraph is condensed.
+- **Cross-reference fixes:**
+  - "Chapters 6 and 13 return to this" (simplification capacity) is now Ch 5 (janitor roles) and Ch 13 (observability).
+  - Overclaiming and governance now point to Ch 6 and 7, not Ch 5 and 6.
+  - The oracle item now points to Ch 4, 6 and 9.
+- **Terminology:** "parallel run" and "parallel-run swamp" are now "dual-run".
+- **Factual corrections:**
+  - The re-test is now "all eleven re-testable" translators.
+  - Added a bullet to the 1.9 rule: OS ≥ 60% only makes a slice a rewrite *candidate*. A cross-language rewrite must meet Ch 9's tier-3 mutation floor (85%) before generation starts. This resolves a conflict with Ch 9 without editing the Mermaid diagram.
+- **Sources:** removed Syzygy and the METR Feb 2026 uplift update, which are no longer cited.
+- **Open issues:**
+  - The chapter is slightly above the 6,000-word aim.
+  - The OC/OS thresholds in Figure 1-2 are D and uncalibrated, as before.
+
+### Ch 02. The field so far: 7,329 → 6,487 (target ≤ 6,500 met)
+
+- **Main cuts:** Table 2-1, the Shopify table, Table 2-2 (predictions) and Table 2-3 (analogues) are all kept. The prose cuts are:
+  - Case prose that repeated Table 2-1 numbers: Google, Amazon, Bun, GitHub, OpenAI, Wiz/Stripe, Nubank/Uber/Stripe.
+  - 2.5 (factory demonstrations) is reduced to evidence-relevant facts, with the architecture lessons pointing to Ch 5 and the governance lessons to Ch 7.
+  - The Hunt paragraph is cut to a pointer to Table 2-2.
+  - The re-test is cut to its key numbers, pointing to Ch 9.
+  - The benchmarks paragraph and the failure-mode paragraphs are condensed.
+- **Cross-references:** added titled first mentions for Ch 1, 5, 7, 9, 12 and 14.
+- **Evidence grades:** every forecast in Table 2-2 is now "B quote, D forecast". Hunt is "C relay of the post, D forecast", and METR is "B data, D as extrapolation". The decision-rule thresholds are marked D.
+- **Factual corrections:**
+  - TRACTOR "150 held-out tests" is now "150 Battery 01 tests", and the oracle column says "evaluator-run test batteries". "Held-out" is not supported by the review, and this matches the Ch 9 editor's change.
+  - GitHub's date is now Sep 2026.
+  - Bun's merge window (3–14 May) and v1.4.0 (about 3 months later) were added from the verified notes.
+  - Yegge's "rebuilt his factory twice in a year" is not supported. It now says he moved to Gas City and later built a new factory from the ground up, and adds his quote "had other problems, too".
+  - Hunt's North Star now reads "1 million lines of code", as quoted.
+- **Sources:** all are still cited. AWS Transform now has an inline link in its table row.
+- **Open issues:** The "third-party reviewer" claim that Google's JUnit migration saved no end-to-end time has no link (C, unconfirmed). Either source it or cut it.
+
+### Ch 03. Mapping the territory: 5,151 → 5,226
+
+- **Main changes:**
+  - The single-writer evidence in 3.7 is condensed to the C-compiler and Microsoft sentences, pointing to Ch 5 (the home for work units).
+  - Added a short terminology note: a *slice* is a unit of migration and cutover, and a factory breaks it into *work units*.
+  - The GCC-oracle fix now points to Ch 5.
+  - The dead-code rule thresholds are marked as proposals (D).
+- **Cross-references:** added titled first mentions for Ch 2, 4, 5, 8 and 14.
+- **Factual corrections:** none were needed.
+- **Sources:** removed Cognition "Multi-Agents: What's Actually Working", which is no longer cited.
+- **Open issues:** none new.
+
+### Ch 04. Recovering intent: 5,330 → 5,371
+
+- **Main changes:**
+  - **The readiness-gate thresholds now defer to Ch 9.** Mutation floors are Ch 9's per-tier floors (60/75/85% in this draft). The held-out share is Ch 9's tier share (25% at tier 2, 30% at tier 3), not 15–20%. The ≥ 70% mutation floor is gone. The manifest example now has `risk_tier: 2`, and the comments are updated.
+  - The Diffy/Scientist dual-run mechanics, the Meta ACH mutant counts and the re-test detail are each cut to a pointer to Ch 9.
+  - The ImpossibleBench exit now points to Ch 6.
+  - "Entry ticket" is now "condition of entry", to avoid "ticket".
+- **Cross-references:** added titled first mentions for Ch 3, 6, 9, 10 and 11.
+- **Sources:** removed the Diffy README, GitHub Scientist and Meta ACH, which are no longer cited.
+- **Open issues:**
+  - The AWS "35-step trace" detail and Kiro's 26 functions / 2 bounded / 6 partial results are not in the review. Check them against the research notes.
+  - The Ch 9 editor notes that Kiro's "235 theorems" detail could move here.
+
+### Ch 05. Factory architecture: 5,922 → 5,838
+
+- **Main cuts:**
+  - The Cursor browser output paragraph now points to Ch 2.
+  - The Meta, Brex and Airbnb case detail in 5.6 is now one number each.
+  - 5.8 (harness half-life) is cut to two sentences pointing to Ch 14. The long-lived versus short-lived layering is kept.
+- **Terminology:**
+  - "One writer per slice" is now "one writer per work unit", in 5.1, the 5.4 heading and the key takeaways.
+  - "Two slices that fail together" is now "two work units".
+- **Cross-reference fixes:** the equivalence tester's "oracle strong enough" now points to Ch 4 and Ch 9, not Ch 6. Added titled first mentions for Ch 2, 4, 6, 7, 8, 9 and 14.
+- **Factual corrections:** The Gas Town quote now includes Yegge's "it had other problems, too", per the review.
+- **Sources:** removed AgentModernize and Willison's Cursor notes, which are no longer cited.
+- **Open issues:** "Appendix A carries the full version" of the work-unit template refers to an appendix that does not exist.
+
+### Ch 06. Control signals: 5,018 → 5,061
+
+- **Main changes:**
+  - **The 6.5 risk-tier table now uses Ch 10's attention tiers 0–3** (Mechanical; Local logic; Contracts and interfaces; Security, money, data loss, with oracle and spec changes) and cites Ch 9's mutation and held-out floors instead of its own. Previously, money and security sat at tier 2 with a 75% floor, which conflicted with Ch 9 and Ch 10.
+  - The re-test detail is cut to one sentence pointing to Ch 9.
+  - Held-out sizing and refresh, and the mutation procedure, now point to Ch 9.
+  - The "reader's earlier notes" ladder sentence is now a pointer to Ch 9.
+- **Cross-references:** added titled first mentions for Ch 5, 7, 9 and 10.
+- **Sources:** all are still cited.
+- **Open issues:**
+  - Ch 9's verification tiers 1–3 and Ch 10's attention tiers 0–3 still use different scales. Ch 6 follows Ch 10 for tier names and Ch 9 for floors. Consider unifying them.
+  - Ch 9's tier 1 includes framework bumps and build-file migrations, which Ch 10 calls tier 0.
+
+### Ch 07. Coordination economics: 4,985 → 4,866
+
+- **Main cuts:**
+  - The pace-gate section (five rules) is cut to one paragraph per the canonical-home table. It keeps the Little's-law reasoning and Ch 10's 0.8× capacity and two-day queue figures, and points to Ch 10. It also keeps the scope-gate point and observer agents, pointing to Ch 13.
+  - The Faros, Lütke "over output" and Google throttle paragraph is cut to one sentence with the 441.5% figure, pointing to Ch 10.
+- **Evidence grades:** Yegge's inference-cost claim is now "B quote, D forecast".
+- **Factual corrections:**
+  - Bun's dates are now May–Jul 2026.
+  - "Bun's release came months after" is now "first Rust release about three months after", per the verified notes.
+- **Cross-references:** added titled first mentions for Ch 5, 6, 8, 9, 10, 12 and 13.
+- **Sources:** removed Faros 2025, Faros Sep 2026, the Google arXiv 2501.06972 and the Knowledge Project transcript, which are no longer cited.
+- **Open issues:** The 7.6 worked token estimate partly overlaps Ch 12's template. Keep it token-only, or move it.

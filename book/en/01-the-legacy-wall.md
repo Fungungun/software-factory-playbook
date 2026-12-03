@@ -281,11 +281,12 @@ flowchart TD
 
 *Figure 1-2. Choosing a modernization move per slice. Thresholds are initial proposals (D) to calibrate with your own data.*
 
-The rule encodes three judgments:
+The rule encodes these judgments:
 
 - **Below 30% oracle coverage, generation is not your bottleneck.** Spend the effort on characterization tests and dual-run harnesses. Cheap code you cannot check is a liability.
 - **Same-language re-platforming comes before cross-language rewriting.** It is where the public evidence is strongest (Google, Amazon, Brex; see Chapter 2), and the compiler and existing tests do more of the verification work.
 - **A shared writable table is a hard stop.** Two services writing the same rows cannot be migrated independently, whatever the tool.
+- **OS ≥ 60% only makes a slice a rewrite *candidate*.** A cross-language rewrite is a critical-tier change in Chapter 9's verification plan, so before generation starts the oracle must reach that chapter's tier-3 mutation floor (85% in this draft); Figure 1-2 decides where to invest, Chapter 9 decides when to start.
 
 > [LAB TODO: calibrate the OC and OS thresholds by running an agent migration on public Java services at different levels of oracle coverage and mutation score, and recording the share of defects that escape to a held-out test set.]
 
