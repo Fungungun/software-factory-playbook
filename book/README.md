@@ -34,3 +34,17 @@ All chapters are AI-generated first drafts (2026-12-02), edited once for consist
    - The Preface and Ch 5 refer to Appendices A and B, which don't exist yet (planned: A = checklists & templates, B = lab reports).
    - Ch 7's worked token estimate overlaps Ch 12's cost template.
    - Figure numbering style is inconsistent ("Figure 8-1" vs "Figure 10.1").
+## Rendering (no LLM, no tokens)
+
+```bash
+./build-book.sh
+```
+
+Output goes to `build/book/` (gitignored): `book.html` (single self-contained file), `book.pdf` (A4), `book.epub`.
+
+- Needs Node 18+ and pandoc (`brew install pandoc`). The first run installs the dependencies and downloads Chromium.
+- Diagrams are cached by content hash in `assets/diagrams/`. Only changed diagrams re-render: a full first build takes about 40 s, later builds about 10 s.
+- Options:
+  - `--formats html,pdf`: build only some formats.
+  - `--hide-notes`: reader preview without `[AUTHOR NOTE]` / `[LAB TODO]` blocks.
+  - `--src book/zh --out build/book-zh --title "..."`: build another language.
