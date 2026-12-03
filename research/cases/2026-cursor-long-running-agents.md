@@ -31,7 +31,7 @@ Verification status: primary post fetched 2026-12-02; Willison's hands-on check 
 | GPT-5.2 "much better at extended autonomous work"; Opus 4.5 "tends to stop earlier and take shortcuts"; "The prompts matter more" than harness/model | Claimed (observations) | same | B |
 | At announcement CI was failing and no build instructions existed; fixed within ~24h; Willison built it: pages "legible and … mostly correct" with "very obvious rendering glitches" | Measured by a third party (hands-on) | [Willison, 19 Jan 2026](https://simonwillison.net/2026/Jan/19/scaling-long-running-autonomous-coding/) | C |
 | "much code adapted from existing crates" | Claimed by critics — **unconfirmed** | — | — |
-| "Planners should wake up when their tasks complete" | **Predicted / future work**, not implemented | [Cursor](https://cursor.com/blog/scaling-agents) | B |
+| "Planners should wake up when their tasks complete" | **Predicted / future work**, not implemented | [Cursor](https://cursor.com/blog/scaling-agents) | B quote / D forecast |
 
 ## Cost
 

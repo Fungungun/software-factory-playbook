@@ -12,7 +12,7 @@ Verification status: Senra and Knowledge Project transcripts and the Vercel Ship
   - Shopify Engineering, "We gave AI agents a mobile dev environment" (Remote Dev), 22 Oct 2026 — https://shopify.engineering/remote-dev
   - AI memo, 7 Apr 2025 — https://www.shopify.com/news/unserious-exploration ; https://www.digitalcommerce360.com/2025/04/08/internal-memo-shopify-ceo-declares-ai-non-optional/ (not re-fetched)
   - KB ID: none yet
-- **Evidence grade:** mostly **C** (CEO statements in podcasts; verbatim from transcripts, no engineering data). Shopify Engineering infra posts are **B**. The Vercel talk recap is B for "Lütke said" (paraphrased by the organiser).
+- **Evidence grade:** **B** for Lütke's quotes, checked against the Senra and Knowledge Project transcripts ("Lütke said X"; his figures remain CEO estimates with no engineering data); **D** for his predictions ("B quote, D forecast"). Shopify Engineering infra posts are **B**. The Vercel talk recap is B for "Lütke said" (paraphrased by the organiser). Third-party relays (Fortune, summary sites) are **C**.
 - **Scale:** company-wide (~7,000 people / ~10,000 Slack channels for River). No LOC, service count or migration scope published for any rewrite.
 - **Migration:** (1) internal source-repository system "rewritten" over a weekend (Lütke: "figurative"); (2) storefront renderer Ruby → Rust, in progress; (3) general claim that "almost all engineering" runs through agent "factories".
 - **Method:** "factories" = "constellations of AI agents with different jobs, kind of loosely mirroring what organizations were like", collaborating via chat or message boards on long-horizon tasks. River = Slack-resident agent with per-channel/per-person memory, access to "all the code, all the systems, all the tools", sandboxed, can propose PRs. ML-based test selection.
@@ -22,14 +22,14 @@ Verification status: Senra and Knowledge Project transcripts and the Vercel Ship
 
 | Figure | Type | Source (date) | Grade |
 |---|---|---|---|
-| "Almost all engineering at Shopify now is happening through these things called factories" | Claimed | [Senra, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2) | C |
-| Repo system rewrite: "That was a weekend project, not a multi-year rewrite"; Lütke adds "rewrote… is a figurative term… not to be taken literally"; in production; "thousands and thousands of engineers" commit into it | Claimed (anecdote, no scope/LOC/tests) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | C |
-| Merging PRs "at a rate which is like, I don't know, 10 to 100 times higher than… at any other point" | Estimated (hedged; merge **rate**, not speed) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | C |
-| River: "up to about 50% of pull requests" created "out of conversations in our common company chat" ("I want to say…") | Estimated (hedged CEO figure) | [Knowledge Project, ~Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/) | C |
+| "Almost all engineering at Shopify now is happening through these things called factories" | Claimed | [Senra, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
+| Repo system rewrite: "That was a weekend project, not a multi-year rewrite"; Lütke adds "rewrote… is a figurative term… not to be taken literally"; in production; "thousands and thousands of engineers" commit into it | Claimed (anecdote, no scope/LOC/tests) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
+| Merging PRs "at a rate which is like, I don't know, 10 to 100 times higher than… at any other point" | Estimated (hedged; merge **rate**, not speed) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
+| River: "up to about 50% of pull requests" created "out of conversations in our common company chat" ("I want to say…") | Estimated (hedged CEO figure) | [Knowledge Project, ~Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/) || B |
 | River "topped the code-deletion leaderboard by a wide margin" at a hackathon | Claimed | [Vercel recap, 15 Oct 2026](https://vercel.com/blog/vercel-ship-2026-recap) | B/C |
 | Storefront renderer being rewritten Ruby → Rust "where we can compare the output byte for byte before switching over" | Claimed (in progress; no metrics) | [Vercel recap](https://vercel.com/blog/vercel-ship-2026-recap) | B/C |
 | Cursor's Arthur Viegers: "Shopify and Amplitude already auto-review and merge 60-70% of low-risk PRs with no developer time" | Claimed by a vendor about its customer | [Vercel recap](https://vercel.com/blog/vercel-ship-2026-recap) | C |
-| "$2,000 of tokens" — for a **hypothetical** database-layer rewrite in Rust "in a day", not the repo rewrite | Claimed (illustrative) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | C quote / D as cost |
+| "$2,000 of tokens" — for a **hypothetical** database-layer rewrite in Rust "in a day", not the repo rewrite | Claimed (illustrative) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | B quote / D as cost |
 | "we probably have to replace all human code within the next probably 6 to 12 months that are running in production on planet Earth" (cybersecurity "code red" context) | **Predicted** (industry-wide, not a Shopify plan) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | D |
 | Software "will basically be near bug-free" and "100x faster in many instances" | **Predicted** | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | D |
 | "CI had to scale by an order of magnitude, almost overnight. Merge queues became load-bearing. The build cache became a product." (monorepo "World", Nix) | Claimed (qualitative, first-party engineering) | [Shopify Eng, 28 May 2026](https://shopify.engineering/under-the-river) | B |
@@ -41,7 +41,7 @@ Verification status: Senra and Knowledge Project transcripts and the Vercel Ship
 **Claimed:** factories; weekend repo rewrite; renderer byte-for-byte; CI 10x.
 **Predicted:** 6–12-month global replacement; near bug-free software.
 
-### Lütke's stated rebuild playbook (Senra, 22 Nov 2026; C)
+### Lütke's stated rebuild playbook (Senra, 22 Nov 2026; B)
 1. In Claude Code: "Find all implicit state machines in this code base… and make them explicit."
 2. "Now make a TLA model for it… You will find a thousand bugs" ("a thousand" is rhetorical).
 3. Run a security scanner ("Vercel made a great tool called DeepSec").
@@ -61,8 +61,8 @@ Always cite the transcript, not summaries.
 
 ## Pitfalls and fixes
 
-- **"Slop grenades"**: "the failure case now of lazy work is not lack of output, it's actually over output"; agent-made PRs the author did not read, pushed onto colleagues for review (Knowledge Project, C; [fs.blog note](https://fs.blog/slop-grenade/)).
-- State management "remains… the hardest to get right, which people do by hand and then vibe the rest around it" (C).
+- **"Slop grenades"**: "the failure case now of lazy work is not lack of output, it's actually over output"; agent-made PRs the author did not read, pushed onto colleagues for review (Knowledge Project transcript, B; [fs.blog note](https://fs.blog/slop-grenade/)).
+- State management "remains… the hardest to get right, which people do by hand and then vibe the rest around it" (Knowledge Project transcript, B as his opinion).
 - Infra: laptops saturate at 3–4 agent workflows → per-session remote environments (B). CI, merge queues and build cache had to scale ~10x (B).
 
 ## Our assessment

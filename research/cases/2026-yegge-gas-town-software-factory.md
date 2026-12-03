@@ -12,7 +12,7 @@ Verification status: yegge.ai and the SE Daily #1980 transcript read 2026-12-02 
   - Simon Willison, 4 Aug 2026 — https://simonwillison.net/2026/Aug/4/steve-yegge/ (C)
   - Critiques: Steve Klabnik — https://steveklabnik.com/writing/how-to-think-about-gas-town/ ; dehora.net — https://dehora.net/journal/2026/2/initial-thoughts-on-welcome-to-gas-town (C)
   - KB ID: none yet
-- **Evidence grade:** B for the artefacts and their timeline (yegge.ai); **C** for everything said in podcasts; **D** as evidence of productivity.
+- **Evidence grade:** B for the artefacts and their timeline (yegge.ai); **B** for Yegge's own words checked against the SED1980 transcript ("Yegge said X"; self-reported, unmeasured); **C** for third-party relays (Willison, Hanselminutes, DevOps.com) and unverified episodes; **D** for his predictions and as evidence of productivity ("B quote, D forecast").
 - **Scale:** one person's factory: 18–20 named agent "seats"; Gas City "can run hundreds of concurrent agents". Target project: his own game (Wyvern). No LOC.
 - **Migration:** none. This is a greenfield/feature-delivery factory, not a migration. Included because it defines the "software factory / dark factory" vocabulary and has documented failure modes.
 - **Method:** Gas Town roles — polecats (workers), refineries (serialize merges), witness, mayor; Beads as work ledger/memory; each agent has its own clone of a shared monorepo; named supervisory seats (head of product, quality, security; "Bat" as TPM) that "don't do any implementation"; policy "fences" derived from post-mortems; later human "gates".
@@ -28,19 +28,19 @@ Verification status: yegge.ai and the SE Daily #1980 transcript read 2026-12-02 
 | Mar 2026 | The Wasteland (federated Gas Towns, shared "wanted board", validator "stamps"); now retired |
 | Apr 2026 | "Welcome to Gas City" (built by Julian Knutsen and Chris Sells); v1.0 24 Apr / Product Hunt 6 May (C) |
 | May 2026 | "I have moved all my workflows off Gas Town and onto Gas City" |
-| Aug 2026 | Willison relays that Gas Town "fell apart at the seams" with Opus 4.7 (C; corroborated by Yegge in SED #1980) |
-| Nov 2026 | Wheelhouse: a new factory "from the ground up" on Beads when "Fable came out" (SED #1980, C) |
+| Aug 2026 | Willison relays that Gas Town "fell apart at the seams" with Opus 4.7 (C relay; substance corroborated by Yegge in the SED #1980 transcript, B) |
+| Nov 2026 | Wheelhouse: a new factory "from the ground up" on Beads when "Fable came out" (SED #1980 transcript, B) |
 
 ## Results
 
 | Figure | Type | Source (date) | Grade |
 |---|---|---|---|
-| "about 18 to 20 at any given time named seats"; seats track work, "very, very rarely" implement | Claimed | [SED1980 transcript, 24 Nov 2026](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C |
-| ~400–600 fences ("four to 600") → "the factory stopped working because no moves became legal"; model proposed cutting to 14 fences plus a "trust reset" | Claimed (anecdote) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C |
-| "230 to 300 actual real meaningful game features and fixes a day" after removing fences | Claimed (self-reported, unmeasured) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C |
-| Overproduced features: players said "This is garbage." "we had to roll it all back" | Claimed (counter-evidence) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C |
-| "my actual API credit usage is like 1.5 million a year" at full throttle; same episode: 21 Claude Max accounts, ~$5,000/month spend, factory "wants me to spend 12,000 a month" | Claimed; internally inconsistent — $1.5M is best read as list-price-equivalent usage, not cash | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C quote / D as benchmark |
-| Helped Snyk "stand up their own factory"; talked with four other "agent colonies" | Claimed | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | C |
+| "about 18 to 20 at any given time named seats"; seats track work, "very, very rarely" implement | Claimed | [SED1980 transcript, 24 Nov 2026](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) || B |
+| ~400–600 fences ("four to 600") → "the factory stopped working because no moves became legal"; model proposed cutting to 14 fences plus a "trust reset" | Claimed (anecdote) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) || B |
+| "230 to 300 actual real meaningful game features and fixes a day" after removing fences | Claimed (self-reported, unmeasured) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) || B |
+| Overproduced features: players said "This is garbage." "we had to roll it all back" | Claimed (counter-evidence) | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) || B |
+| "my actual API credit usage is like 1.5 million a year" at full throttle; same episode: 21 Claude Max accounts, ~$5,000/month spend, factory "wants me to spend 12,000 a month" | Claimed; internally inconsistent — $1.5M is best read as list-price-equivalent usage, not cash | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | B quote / D as benchmark |
+| Helped Snyk "stand up their own factory"; talked with four other "agent colonies" | Claimed | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) || B |
 | Organisations need "maybe 18 months to two years" to adapt; token "fuel" is the constraint for the next 18 months; "Inference costs are not dropping the way that they should" | **Predicted** | [SED1980](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) | D |
 | "All AI software factories are bespoke" (aiDevCon) | Claimed | [DevOps.com](https://devops.com/gas-town-builder-all-ai-software-factories-are-bespoke) (unreadable on fetch) | C (unconfirmed) |
 
