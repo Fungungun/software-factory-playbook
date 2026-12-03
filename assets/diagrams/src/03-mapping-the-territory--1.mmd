@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph Static["Static evidence"]
+    B[Build files<br/>Gradle/Maven]
+    C[Bytecode and source<br/>jdeps, call graphs]
+    D[SQL, JPA, procedures]
+    F[Config files per profile]
+  end
+  subgraph Runtime["Runtime evidence"]
+    T[Traces and coverage<br/>OTel, JaCoCo]
+    Q[DB statement stats]
+    M[Broker metadata]
+  end
+  B & C & D & F -->|static-proven / inferred| G[(Unified graph<br/>edges carry provenance,<br/>evidence, last_observed)]
+  T & Q & M -->|runtime-observed| G
+  G --> R{Reconcile}
+  R -->|static only| DC[Dead or rare-path candidates]
+  R -->|runtime only| HC[Hidden coupling]
+  R -->|both| S[Slice candidates<br/>scored in 3.7]
+  DC & HC -->|human triage| G

@@ -1,0 +1,10 @@
+flowchart LR
+  M[1. Map slice<br/>Ch. 3] --> X[2. Extract candidate rules<br/>and state machines<br/>over analysed IR]
+  X --> C[3. Build characterization<br/>suite on legacy build]
+  C --> V[4. Human review of<br/>statements and normalizers]
+  V --> S[5. Measure oracle strength:<br/>mutation, judge validation,<br/>input coverage]
+  S -->|below threshold| C
+  S --> H[6. Split held-out tranche<br/>and write-protect]
+  H --> G{7. Readiness gate}
+  G -->|fail| NO[Stays in 'needs oracle']
+  G -->|pass| F[Factory may generate<br/>Part III]

@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> Observe
+    Observe: Observe (read-only)\nreports, status, risk flags
+    Suggest: Suggest\ndrafts PRs/tickets for humans to adopt
+    ActSandbox: Act in sandbox\nwrites in own worktree, gate decides
+    ActMerge: Act to merge queue\nlow-risk tier only, gate + sampling audit
+    Observe --> Suggest: 4 weeks, ≥80% of flagged risks confirmed useful
+    Suggest --> ActSandbox: ≥50% of drafts adopted with minor edits
+    ActSandbox --> ActMerge: first-pass gate rate ≥ target,\n0 oracle tampering in audits
+    ActMerge --> ActSandbox: any tampering, revert spike,\nor model change
+    ActSandbox --> Suggest: model change until re-qualified

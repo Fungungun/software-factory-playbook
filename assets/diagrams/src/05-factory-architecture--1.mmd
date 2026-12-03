@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Ready: planner issues unit - verdict exists, deps merged
+    Ready --> Claimed: one implementer takes the lease
+    Claimed --> Submitted: implementer attaches evidence
+    Claimed --> Flagged: implementer reports spec conflict
+    Claimed --> Ready: lease expires - crash or timeout
+    Submitted --> Rejected: judge or reviewer finds gap
+    Rejected --> Claimed: retry - attempt budget left
+    Rejected --> Flagged: attempt budget exhausted
+    Submitted --> Verified: CI + held-out + independent review pass
+    Flagged --> Ready: human or interface owner resolves spec
+    Verified --> Merged: merge queue
+    Merged --> [*]

@@ -1,0 +1,8 @@
+flowchart LR
+    G[Agent output<br/>candidate PRs] --> MR[Machine review<br/>+ protected oracle]
+    MR --> R{Risk tier}
+    R -- "Tier 0: mechanical,<br/>oracle-covered" --> AM[Auto-merge<br/>with audit sample]
+    R -- "Tier 1: logic change<br/>inside a slice" --> H1[One human reviewer]
+    R -- "Tier 2: interface, contract,<br/>data, auth, money" --> H2[Owner + second reviewer]
+    H1 & H2 --> CAP[Review capacity<br/>measured per week]
+    CAP -. sets WIP limit .-> G

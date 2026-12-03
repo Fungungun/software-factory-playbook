@@ -1,0 +1,12 @@
+flowchart TD
+  C[Candidate rule or state machine] --> Q1{Status field, multiple writers,<br/>or ordering/retry semantics?}
+  Q1 -- no --> T1[Rule catalogue entry<br/>+ characterization tests]
+  Q1 -- yes --> E[Make state machine explicit:<br/>static + observed transitions]
+  E --> Q2{Two or more of: multiple writers,<br/>ordering/retries, >6 states,<br/>money/regulated, concurrency change}
+  Q2 -- no --> T2[Transition table<br/>+ property-based tests]
+  Q2 -- yes --> F[TLA+ model of legacy behaviour]
+  F --> H{Human reviews every<br/>property statement}
+  H --> MC[Model check / prove]
+  MC -- property falsified --> R[Reproduce on legacy code:<br/>legacy bug or wrong statement?]
+  R --> H
+  MC -- holds --> P[Property enters spec package<br/>with executable trace tests]

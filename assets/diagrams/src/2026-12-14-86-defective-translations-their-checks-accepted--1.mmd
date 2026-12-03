@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph Agents["Agent side (can write)"]
+        I[Implementer agent<br/>own worktree]
+    end
+    subgraph Oracle["Oracle side (agents cannot write)"]
+        L[Legacy build<br/>reference behaviour]
+        V[Visible test set]
+        H[Held-out input tranche]
+        M[Mutation suite<br/>tests the check]
+    end
+    I -->|candidate| V
+    V -->|pass| H
+    L -->|expected outputs| V
+    L -->|expected outputs| H
+    M -.->|periodically scores| V
+    M -.->|periodically scores| H
+    H -->|pass + artifact hash| R[Release gate:<br/>ship only accepted hash]

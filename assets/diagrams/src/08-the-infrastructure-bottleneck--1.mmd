@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph Agents["Agent worktrees (single writer each)"]
+        A1[Agent 1 change]
+        A2[Agent 2 change]
+        A3[Agent N change]
+    end
+    A1 & A2 & A3 --> PR["Pre-merge CI:<br/>selected tests,<br/>cached build"]
+    PR -->|pass + evidence| Q["Merge queue<br/>(speculative batches)"]
+    PR -->|fail| Back[Back to owning agent]
+    Q --> S1["Speculative build:<br/>main + c1"]
+    Q --> S2["main + c1 + c2"]
+    Q --> S3["main + c1 + c2 + c3"]
+    S1 & S2 & S3 --> Land{"Longest passing<br/>prefix lands"}
+    Land -->|landed| Main[(main: green)]
+    Land -->|failing change| Evict["Evict + bisect,<br/>route to owner"]
+    Main --> Night["Post-merge / nightly:<br/>remaining tests,<br/>auto-bisect escapes"]
+    Night -->|escape| Evict

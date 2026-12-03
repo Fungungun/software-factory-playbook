@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph T["Transfers (D)"]
+        T1[Oracle that predates the port<br/>and that agents cannot edit]
+        T2[Implementer / reviewer separation]
+        T3[Incremental landing behind<br/>a green main]
+        T4[Restricted agent permissions<br/>e.g. git]
+        T5[Fix the generator, not the output]
+    end
+    subgraph N["Does not transfer automatically (D)"]
+        N1[One coherent codebase<br/>with one author holding full context]
+        N2[A strong, language-independent<br/>test suite already in place]
+        N3[No database or data migration]
+        N4[No decades of undocumented<br/>business rules]
+    end

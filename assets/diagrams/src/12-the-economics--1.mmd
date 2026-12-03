@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph Inputs["Spend (per month)"]
+        T["Tokens<br/>generation, analysis,<br/>review and judge agents"]
+        C["Compute<br/>agent sandboxes,<br/>per-session environments"]
+        B["Build and CI<br/>runners, caches,<br/>merge queue, test farms"]
+        V["Verification<br/>oracle build, dual-run,<br/>shadow envs, reconciliation"]
+        H["Human time<br/>review, spec decisions,<br/>factory team, incidents"]
+    end
+    T --> G{"Oracle gate<br/>(tests, diff, reconciliation)"}
+    C --> G
+    B --> G
+    V --> G
+    H --> G
+    G -->|pass| OUT["Verified, merged change<br/>(the only unit that counts)"]
+    G -->|fail| RW["Rework loop<br/>(more tokens, CI, review)"]
+    RW --> G
+    OUT --> ST["Stabilisation<br/>post-release defects,<br/>rollback reserve"]

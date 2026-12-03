@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph Absorbed["Being absorbed by models (half-life ≈ one model generation)"]
+        P["Prompt templates"]
+        R["Retrieval / repo maps"]
+        PL["Generic planners"]
+        DH["Decomposition heuristics"]
+        CM["Compaction / memory tricks"]
+    end
+    subgraph Remains["Remains (compounds across models)"]
+        O["1. Oracle"]
+        S["2. Spec ownership"]
+        I["3. Execution infra"]
+        G["4. Governance"]
+        H["5. Review & legibility"]
+    end
+    M["Next model release"] -->|deletes| Absorbed
+    M -->|"uses, cannot replace"| Remains
+    Remains -->|"every future model,<br/>harness and vendor needs"| V["Verified changes"]

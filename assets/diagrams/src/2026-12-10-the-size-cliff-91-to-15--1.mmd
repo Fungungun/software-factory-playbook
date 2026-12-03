@@ -1,0 +1,9 @@
+flowchart LR
+    A[Legacy service<br/>e.g. 400K lines] --> B{Can this unit be<br/>judged pass/fail<br/>on its own?}
+    B -- no --> C[Build a seam:<br/>contract tests, golden I/O,<br/>or a GCC-style reference oracle]
+    C --> B
+    B -- yes --> D{Verification scope<br/>under ~10K lines?}
+    D -- no --> E[Split along call graph /<br/>strangler boundary]
+    E --> B
+    D -- yes --> F[Agent task:<br/>single writer, own worktree]
+    F --> G[Verdict from oracle<br/>agent cannot edit]

@@ -1,0 +1,10 @@
+flowchart LR
+    G["Agents generate<br/>units"] --> Q["Review & verification<br/>queue"]
+    Q --> M["Merged changes"]
+    M --> F["Field feedback:<br/>reverts, incidents,<br/>user rejection"]
+    F -- "post-mortem adds rules" --> RB["Rule set"]
+    RB -- "too many rules:<br/>no legal moves" --> G
+    PG["Pace gate:<br/>cap = measured review capacity"] -- "throttles" --> G
+    Q -- "queue depth, age" --> PG
+    BUD["Rule budget:<br/>max N, expiry, owner"] -- "prunes" --> RB
+    F -- "rework rate" --> PG

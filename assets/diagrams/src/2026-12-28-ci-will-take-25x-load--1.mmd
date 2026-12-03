@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph Agents["N agent worktrees"]
+        A1[agent 1] 
+        A2[agent 2]
+        A3[agent N]
+    end
+    A1 & A2 & A3 --> B[Build broker<br/>single-flight dedup,<br/>CPU/memory budgets]
+    B <--> C[(Content-addressed<br/>action + output cache,<br/>relocatable keys)]
+    B --> T[Predictive test selection<br/>per change]
+    T --> Q[Speculative merge queue]
+    Q --> N[Nightly full suite<br/>+ held-out oracle]
+    N -. misses found .-> T
+    B --> O[Tracing collector:<br/>queue time, cache hit rate,<br/>cost per verified change]

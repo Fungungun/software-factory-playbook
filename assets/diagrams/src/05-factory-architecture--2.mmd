@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Plan["Planning (read-only)"]
+        P["Planner<br/>dependency frontier,<br/>issues work units"]
+        A["Module analysts ×N<br/>specs + per-slice verdicts"]
+        IO["Interface owner ×1<br/>freezes contracts"]
+    end
+    subgraph Build["Writing (one writer per unit)"]
+        R["Codemod recipes<br/>bulk patterns"]
+        W["Implementers ×N<br/>own worktree + sandbox"]
+    end
+    subgraph Verify["Verification (independent context)"]
+        T["Equivalence tester<br/>oracle passes on legacy,<br/>write-protected"]
+        X["Cross-model reviewer ×2"]
+        J["Judge + CI<br/>sole authority on 'done'"]
+    end
+    A --> IO --> P
+    P -- "unit with verdict" --> R --> W
+    T -- "protected oracle" --> J
+    W -- "diff + evidence" --> X --> J
+    J -- "verified" --> MQ["Merge queue"]
+    J -- "rejected / flagged" --> P

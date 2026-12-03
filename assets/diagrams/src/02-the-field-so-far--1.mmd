@@ -1,0 +1,11 @@
+flowchart TD
+    N["A number in a case study"] --> Q1{"About the future?"}
+    Q1 -- yes --> P["PREDICTED (D)<br/>score against horizon"]
+    Q1 -- no --> Q2{"Counted from the<br/>work actually done?"}
+    Q2 -- no --> Q3{"Compared with a<br/>counterfactual or recalled?"}
+    Q3 -- yes --> E["ESTIMATED<br/>never quote as a saving"]
+    Q3 -- no --> C["CLAIMED<br/>no method to check"]
+    Q2 -- yes --> Q4{"Who measured it?"}
+    Q4 -- "independent party" --> MI["MEASURED, INDEPENDENT<br/>strongest evidence"]
+    Q4 -- "the doer, vs a real<br/>prior baseline" --> MB["MEASURED vs BASELINE<br/>credible multiplier"]
+    Q4 -- "the doer only" --> MS["MEASURED, SELF-REPORTED<br/>B: 'they said it'"]

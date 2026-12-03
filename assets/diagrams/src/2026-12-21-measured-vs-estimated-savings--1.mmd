@@ -1,0 +1,11 @@
+flowchart TD
+    Q1{Is there a real prior baseline<br/>on comparable work?} -- no --> E[Treat as estimate]
+    Q1 -- yes --> Q2{Was time measured from logs,<br/>not recalled?}
+    Q2 -- no --> E
+    Q2 -- yes --> Q3{Does 'done' mean released<br/>and stable, not merged?}
+    Q3 -- no --> P[Partial measurement:<br/>state the boundary]
+    Q3 -- yes --> Q4{Are regressions and<br/>post-release defects reported?}
+    Q4 -- no --> P
+    Q4 -- yes --> Q5{Independent of the vendor<br/>or tool owner?}
+    Q5 -- no --> S[Measured, self-reported]
+    Q5 -- yes --> I[Independently measured]

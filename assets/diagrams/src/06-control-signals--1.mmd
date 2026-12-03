@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Agent["Implementer context"]
+        I["Implementer<br/>write scope only"]
+    end
+    subgraph Oracle["Protected oracle (agent cannot write)"]
+        V["Visible tests<br/>read-only"]
+        H["Held-out tests<br/>never shown"]
+        D["Differential harness<br/>vs legacy"]
+    end
+    subgraph Gate["Merge gate (independent)"]
+        S["Static hack detector"]
+        R["Reviewer, fresh context"]
+        J["Judge: re-runs all checks,<br/>compares with evidence"]
+    end
+    I -- "diff + evidence bundle" --> S --> J
+    I -- "diff only, no transcript" --> R --> J
+    V -. "read" .-> I
+    V --> J
+    H --> J
+    D --> J
+    I -- "spec conflict flag" --> HU["Human / interface owner"]
+    J -- "verified" --> M["Merge queue"]

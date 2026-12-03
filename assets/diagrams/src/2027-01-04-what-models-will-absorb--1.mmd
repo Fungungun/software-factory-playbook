@@ -1,0 +1,10 @@
+flowchart TB
+    subgraph Durable["Durable layers (compound across models)"]
+        O[Oracle] --- S[Spec ownership] --- X[Execution infra] --- G[Governance] --- L[Review load mgmt]
+    end
+    subgraph Thin["Thin layer (expect to rewrite per model)"]
+        P[Prompts, plans, role templates,<br/>retrieval and retry logic]
+    end
+    M[Model vN] --> Thin
+    M2[Model vN+1] -.replaces most of.-> Thin
+    Thin --> Durable

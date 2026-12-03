@@ -1,0 +1,9 @@
+flowchart TD
+    A[0. Build the oracle<br/>characterization tests, dual-run harness,<br/>reconciliation, held-out tranche] --> B
+    B[1. Build and runtime re-platforming<br/>JDK upgrade, build tool, containers] --> C
+    C[2. Deployment re-platforming<br/>Kubernetes, config, secrets, observability] --> D
+    D[3. Framework upgrades<br/>e.g. app server to Spring Boot, Micronaut 3 to 4] --> E
+    E[4. Data access layer<br/>DAO and SQL dialect isolation, then DB migration] --> F{Oracle strong<br/>for this service?}
+    F -->|yes: passes gate in 11.2| G[5. Cross-language rewrite<br/>one service at a time]
+    F -->|no| H[Stay in Java;<br/>strengthen oracle or stop]
+    H -. oracle improved .-> F

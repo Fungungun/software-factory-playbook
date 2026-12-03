@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph Factory
+        P[Planner<br/>work-unit queue] --> W[Worker agents]
+        W --> V[Machine verification<br/>oracle, CI, AI review]
+    end
+    V -->|tier 0-1 pass| AM[Auto-merge<br/>sampled audit]
+    V -->|tier 2-3| Q[(Human review queue)]
+    Q --> R[Reviewers<br/>capacity C per day]
+    R --> M[Merge]
+    Q -. depth, age .-> G{Pace gate}
+    R -. completed review-hours .-> G
+    G -->|admit N units/day| P
+    V -. fail, spec conflict .-> D[Daily digest<br/>decisions needed]
+    D --> R

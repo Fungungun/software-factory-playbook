@@ -1,0 +1,17 @@
+flowchart TB
+    WU["Work unit output<br/>(migrated code)"] --> R1["1. Static checks"]
+    R1 --> R2["2. Characterization tests<br/>(must pass on legacy first)"]
+    R2 --> R3["3. Differential / dual-run<br/>+ data reconciliation"]
+    R3 --> R4["4. Property / fuzz<br/>(edge inputs included)"]
+    R4 --> T{"Risk tier?"}
+    T -->|"Tier 1: low"| R9["9. Independent review"]
+    T -->|"Tier 2: medium"| R6["6. Explicit state machine<br/>checked on both sides"]
+    T -->|"Tier 3: critical"| R7["7. Formal model / proof"]
+    R7 --> R8["8. Human review of<br/>spec and theorem statements"]
+    R6 --> R9
+    R8 --> R9
+    R9 --> Merge["Merge gate"]
+    M["5. Meta-check: held-out tests<br/>+ mutation analysis of rungs 2–4"] -.->|"validates"| R2
+    M -.->|"validates"| R3
+    M -.->|"validates"| R4
+    M -.->|"oracle too weak:<br/>block tier"| T

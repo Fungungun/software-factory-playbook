@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Humans["Human roles (accountable)"]
+        FA["Factory architect"]
+        VE["Verification engineer(s)"]
+        CP["Control-plane owner"]
+        SO["Spec owner (per domain)"]
+        HO["Named human owner<br/>(per service)"]
+    end
+    subgraph Seats["Persistent agent seats (chartered)"]
+        TPM["TPM / observer seat<br/>read-only: tracks, reports"]
+        PL["Planner seat<br/>slices work by verifier"]
+        W["Worker pool<br/>single-writer, own worktree"]
+        AR["Adversarial reviewer seats<br/>separate context, no writes"]
+        JN["Janitor seats<br/>dedup, docs, flaky tests"]
+    end
+    FA -->|charters, concurrency limits| PL
+    FA -->|charters| TPM
+    PL -->|work units| W
+    W -->|PR + evidence| AR
+    AR -->|findings| GATE{"Oracle gate<br/>owned by VE"}
+    VE -->|write-protected tests,<br/>held-out tranche| GATE
+    CP -->|CI, cache, queue| GATE
+    W -.->|"spec conflict: flag"| SO
+    GATE -->|risk tier high| HO
+    GATE -->|risk tier low| MQ["Merge queue"]
+    HO -->|approve / reject| MQ
+    TPM -.->|daily report| FA
+    TPM -.->|daily report| HO
+    JN -->|small PRs| AR

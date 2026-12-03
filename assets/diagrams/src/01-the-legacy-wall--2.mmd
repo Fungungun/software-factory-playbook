@@ -1,0 +1,14 @@
+flowchart TD
+    A["Candidate slice"] --> B{"Business value of<br/>changing it?"}
+    B -- "low, stable, low risk" --> LEAVE["LEAVE<br/>contain behind an interface"]
+    B -- "yes" --> C{"OC ≥ 30%?"}
+    C -- "no" --> ORACLE["BUILD ORACLE FIRST<br/>characterization + dual-run (Ch. 4, 9)"]
+    C -- "yes" --> D{"SW = 0?"}
+    D -- "no" --> DATA["RESOLVE DATA BOUNDARY<br/>single writer per table (Ch. 3)"]
+    D -- "yes" --> E{"OC ≥ 70% and OS ≥ 60%?"}
+    E -- "no" --> REPLAT["SAME-LANGUAGE RE-PLATFORM<br/>containers, framework, DB access layer"]
+    E -- "yes" --> F{"CR ≤ 20% per quarter<br/>or oracle re-runs per change?"}
+    F -- "no" --> REPLAT
+    F -- "yes" --> REWRITE["REWRITE CANDIDATE<br/>cross-language via strangler slices"]
+    ORACLE -.-> C
+    DATA -.-> D

@@ -1,0 +1,8 @@
+flowchart LR
+    S1[1. Oracle] --> S2[2. CI control plane]
+    S2 --> S3[3. Slice by verifier]
+    S3 --> S4[4. Workers + reviewers]
+    S4 --> S5[5. Output budget]
+    S5 --> S6[6. Cost + provenance ledger]
+    S6 -. feedback on weak slices<br/>and cost outliers .-> S1
+    S5 -. review capacity .-> S4

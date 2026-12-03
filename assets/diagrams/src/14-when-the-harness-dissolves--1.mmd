@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Now["December 2026 (measured)"]
+        A["Verifiable tasks:<br/>horizon up to ~27 h"]
+        B["Repo migration:<br/>91% <10K lines → 15% >50K lines"]
+    end
+    subgraph Trend["Trend (extrapolated, D)"]
+        C["Combined horizon doubles ~3.6 months<br/>suite ceiling 200 h ≈ Jul 2027"]
+        D["Verifiable subset doubles ~1.65 months"]
+    end
+    subgraph Estate["Your estate"]
+        E["Slices WITH oracle<br/>ride the fast curve"]
+        F["Slices WITHOUT oracle<br/>ride the slow curve"]
+    end
+    A --> D --> E
+    B --> C --> F
+    F -->|"build characterization,<br/>dual-run, reconciliation"| E

@@ -1,0 +1,10 @@
+flowchart TD
+  S[Candidate slice] --> A{Routable seam?}
+  A -- no --> X[Re-seed from a different seam]
+  A -- yes --> B{Writes a table another<br/>slice writes?}
+  B -- yes --> DW[Needs data work:<br/>extract table owner first]
+  B -- no --> C{Size under ~10K lines<br/>and narrow boundary?}
+  C -- no --> NC[Needs cutting]
+  C -- yes --> D{Independent oracle<br/>exists and passes on legacy?}
+  D -- no --> NO[Needs oracle:<br/>build characterization and dual-run]
+  D -- yes --> R[Ready: build spec package,<br/>schedule for factory]

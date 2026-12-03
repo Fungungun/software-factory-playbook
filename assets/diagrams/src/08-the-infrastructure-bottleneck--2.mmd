@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph Clients["Agent worktrees"]
+        W1[Worktree 1<br/>lease: heartbeat]
+        W2[Worktree 2<br/>lease: heartbeat]
+        W3[Worktree N<br/>lease expired]
+    end
+    subgraph L3["3. Build broker"]
+        SF["Single-flight:<br/>one build per action key"]
+        BUD["Budgets:<br/>max concurrent JVMs,<br/>memory, CPU"]
+    end
+    subgraph L2["2. Action cache + output CAS"]
+        AC[(Action cache<br/>key = hash of inputs,<br/>paths normalized)]
+        CAS[(Output CAS)]
+    end
+    subgraph L1["1. Input store"]
+        IN[(Content-addressed deps<br/>hardlink / reflink,<br/>same filesystem)]
+    end
+    subgraph L4["4. Root registry"]
+        RR[("Roots with leases:<br/>worktree → lockfile closure<br/>+ recent outputs")]
+    end
+    subgraph L5["5. Collector"]
+        GC["Mark: live = closure of<br/>unexpired roots<br/>Sweep: to trash, then delete"]
+    end
+    W1 & W2 --> SF
+    SF --> BUD --> AC
+    AC --> CAS
+    W1 & W2 -.->|renew| RR
+    W3 -.->|expired, root dropped| RR
+    W1 & W2 --> IN
+    RR --> GC
+    GC -->|unreachable| CAS
+    GC -->|unreachable| IN

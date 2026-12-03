@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph G1["1. Rule engines (1980s–2010s)"]
+        R["DMS, TXL, Stratego, Rascal, KDM<br/>Strangler Fig, characterization tests"]
+    end
+    subgraph G2["2. Statistical & neural (2013–2022)"]
+        N["Phrase-based SMT, tree-to-tree,<br/>TransCoder, TransCoder-ST"]
+    end
+    subgraph G3["3. LLM + neuro-symbolic (2023–2025)"]
+        L["AlphaTrans, VERT, Syzygy, SACTOR,<br/>Rustine; Google, Meta at scale"]
+    end
+    subgraph G4["4. Agentic factories (2025–2026)"]
+        F["C compiler, Cursor swarms,<br/>Bun, GitHub, Gas Town"]
+    end
+    NOW["Binding now:<br/>equivalence oracle · spec recovery ·<br/>CI capacity · review bandwidth ·<br/>overclaiming & governance"]
+    R -- "solved: exact syntactic translation<br/>handed on: cost of rules per language pair" --> N
+    N -- "solved: rule-writing cost; execution as metric<br/>handed on: correctness, function-scale only" --> L
+    L -- "solved: fluency, idiom, repo decomposition<br/>handed on: equivalence evidence, scale >10^4 lines" --> F
+    F -- "solved: throughput 10^5–10^6 lines in weeks<br/>handed on:" --> NOW

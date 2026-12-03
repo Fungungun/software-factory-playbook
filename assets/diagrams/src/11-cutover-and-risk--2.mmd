@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> Shadow
+    Shadow --> WriteReplay: divergences ruled, cycle complete
+    WriteReplay --> Canary: replica state reconciled
+    Canary --> Ramp: metrics within bounds
+    Ramp --> Majority: each step held through peak
+    Majority --> LegacyReadOnly: full cycle, sign-off
+    LegacyReadOnly --> Decommissioned: audit period over
+    Canary --> Shadow: rollback trigger
+    Ramp --> Shadow: rollback trigger
+    Majority --> Ramp: rollback trigger
+    Shadow --> Factory: divergence = bug in new
+    WriteReplay --> Factory: state mismatch = bug in new
+    Factory --> Shadow: fixed slice passes oracle
+    Decommissioned --> [*]

@@ -1,0 +1,11 @@
+flowchart LR
+    A[Implementer agent<br/>own worktree] -->|code change only| P[PR]
+    A -->|spec conflict| F[Flag for human<br/>legitimate exit]
+    P --> S[Static hack detectors]
+    S --> T[Protected visible tests<br/>agent cannot edit]
+    T --> H[Held-out tests<br/>agent never sees]
+    H --> V[Verifier agent<br/>fresh context]
+    V --> E{Evidence bundle complete?<br/>CI run ID, empty test diff,<br/>coverage delta}
+    E -- yes --> M[Merge queue]
+    E -- no --> R[Reject; count retry]
+    R -->|retries over cap| F
