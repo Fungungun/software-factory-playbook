@@ -1,6 +1,6 @@
 # KB-0002：Shared Builds and Dependency Storage for Many Parallel Coding Agents
 
-- 原件：`raw/2026-11-29-shared-builds-for-parallel-agents.md`
+- 原件：私人笔记，不在公开仓库中
 - 来源：用户自己的调研笔记（Claude Doc，2026-11-29），评估一篇网上关于"100 个并行 agent 下的代码库管理"的提案
 - 类型：内部笔记（技术评估）
 - 主题标签：`build-infra` `caching` `dependency-management` `garbage-collection` `multi-agent`

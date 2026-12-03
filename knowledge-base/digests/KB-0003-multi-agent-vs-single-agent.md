@@ -1,6 +1,6 @@
 # KB-0003：Multi-Agent vs Single-Agent in a Software Factory: Key Points
 
-- 原件：`raw/2026-11-29-multi-agent-vs-single-agent.md`
+- 原件：私人笔记，不在公开仓库中
 - 来源：用户自己的笔记（Claude Doc，2026-11-29）
 - 类型：内部笔记（提纲）
 - 主题标签：`multi-agent` `factory-architecture` `legacy-modernization`

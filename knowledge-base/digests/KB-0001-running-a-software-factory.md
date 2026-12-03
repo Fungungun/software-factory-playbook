@@ -1,6 +1,6 @@
 # KB-0001：Running a Software Factory: Agents, Builds, Verification and Governance
 
-- 原件：`raw/2026-11-29-running-a-software-factory.md`
+- 原件：私人笔记，不在公开仓库中
 - 来源：用户自己的调研笔记（Claude Doc，2026-11-29），整合了 4 个输入
 - 类型：内部笔记（二次整合）
 - 主题标签：`factory-architecture` `multi-agent` `build-infra` `verification` `governance` `token-economics` `legacy-modernization`
