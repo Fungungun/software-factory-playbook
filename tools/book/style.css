@@ -1,0 +1,39 @@
+/* Book stylesheet for HTML, PDF (via Chromium print) and EPUB. */
+:root { --ink: #1d1d1f; --muted: #666; --rule: #ddd; --accent: #8a5a00; --note-bg: #fff7e6; --todo-bg: #eef6ff; }
+html { font-size: 17px; }
+body {
+  max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem;
+  font-family: Charter, "Iowan Old Style", Georgia, "Noto Serif", "Noto Serif CJK SC", serif;
+  line-height: 1.6; color: var(--ink);
+}
+h1, h2, h3, h4 { font-family: -apple-system, "Segoe UI", Helvetica, Arial, "Noto Sans CJK SC", sans-serif; line-height: 1.25; }
+h1 { font-size: 2rem; margin-top: 3.5rem; padding-bottom: .4rem; border-bottom: 2px solid var(--ink); }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; }
+h3 { font-size: 1.12rem; margin-top: 1.8rem; }
+a { color: #0b5cad; text-decoration: none; word-break: break-word; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .85em; background: #f4f4f4; padding: .1em .3em; border-radius: 3px; }
+pre { background: #f6f6f6; padding: .9rem 1rem; overflow-x: auto; border-radius: 4px; font-size: .82rem; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .82rem; line-height: 1.4; }
+th, td { border: 1px solid var(--rule); padding: .35rem .5rem; vertical-align: top; text-align: left; }
+th { background: #f2f2f2; }
+blockquote { margin: 1.2rem 0; padding: .6rem 1rem; border-left: 4px solid var(--rule); color: #333; background: #fafafa; }
+img { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; }
+header#title-block-header { text-align: center; margin: 4rem 0 3rem; }
+header#title-block-header .title { border: none; font-size: 2.3rem; }
+header#title-block-header .date { color: var(--muted); }
+nav#TOC { border: 1px solid var(--rule); padding: 1rem 1.5rem; margin-bottom: 3rem; font-size: .92rem; }
+nav#TOC > ul { padding-left: 1rem; }
+nav#TOC ul ul { font-size: .9em; }
+
+/* Print / PDF */
+@media print {
+  html { font-size: 11pt; }
+  body { max-width: none; margin: 0; padding: 0; }
+  h1 { break-before: page; }
+  header#title-block-header { break-after: page; margin-top: 30vh; }
+  nav#TOC { break-after: page; border: none; }
+  h1, h2, h3 { break-after: avoid; }
+  table, pre, img, blockquote { break-inside: avoid; }
+  a { color: inherit; }
+}

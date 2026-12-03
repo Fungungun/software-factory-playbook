@@ -1,0 +1,12 @@
+{
+  "name": "book-build",
+  "private": true,
+  "type": "module",
+  "description": "Render book/en (or another chapter folder) to HTML, PDF and EPUB without any LLM calls.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}
