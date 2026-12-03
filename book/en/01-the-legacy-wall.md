@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 1. The legacy wall
 
@@ -44,7 +44,7 @@ Old code is ugly partly because it is correct. Each odd branch, special case and
 
 For a multi-million-line estate the volume of embedded knowledge is enormous and mostly unlabelled. Nobody can tell you which of the special cases are still load-bearing, which protect a customer that left in 2011, and which are bugs that downstream systems now depend on. A rewrite team has to make that call for every one of them.
 
-**How to measure it.** Count the branches and conditions in a sample of business-logic classes that no test exercises, and ask domain owners to classify a random 50 of them as "contract", "obsolete" or "unknown". The share of "unknown" is the most honest estimate you will get of how much specification is locked in the code. Chapter 4 turns this into a procedure.
+**How to measure it.** Count the branches and conditions in a sample of business-logic classes that no test exercises, and ask domain owners to classify a random 50 of them as "contract", "obsolete" or "unknown". The share of "unknown" is the most honest estimate you will get of how much specification is locked in the code. Chapter 4, *Recovering intent*, turns this into a procedure.
 
 > [LAB TODO: measure the share of untested conditional branches in a large open-source Java codebase with a long history (for example a 15+ year Apache project), and how many of a random sample can be traced to an issue or commit message explaining them.]
 
@@ -58,7 +58,7 @@ A legacy system that matters is not frozen. It receives features, regulatory cha
 
 To prove that a replacement behaves like the original you need something that can say "same" or "different" for a given input. In a well-tested library that oracle is the test suite. In a typical legacy estate it is a combination of partial unit tests, manual QA scripts, production monitoring and the memory of a few senior people. None of these can be run a million times by a machine.
 
-Without an oracle, a rewrite team cannot know when it is done. That is why so many large rewrites end in long "parallel run" phases where the new system is in production next to the old one, mismatches are investigated by hand, and the date for switching off the old system slips quarter by quarter.
+Without an oracle, a rewrite team cannot know when it is done. That is why so many large rewrites end in long dual-run phases where the new system is in production next to the old one, mismatches are investigated by hand, and the date for switching off the old system slips quarter by quarter.
 
 **How to measure it.** List every externally observable behaviour of a slice (HTTP endpoints, message consumers and producers, batch jobs, scheduled reports, database writes other services read) and record whether a check exists that runs without a human and passes on the current legacy build. The share of behaviours with such a check is the slice's **oracle coverage**. This number appears in the decision rule at the end of the chapter.
 
@@ -66,7 +66,7 @@ Without an oracle, a rewrite team cannot know when it is done. That is why so ma
 
 Services in a 30-year estate are coupled through more than their APIs. They share database tables, often writing to the same rows. They read the same configuration keys. They depend on serialization formats, on implicit ordering of batch jobs, on reflection and on naming conventions. None of this is visible to a tool that reads one repository at a time, and all of it breaks when one side is rewritten.
 
-**How to measure it.** For each database table, count the services that write to it and the services that read from it. Tables with more than one writer are the hardest boundaries in the system and the first thing a slicing plan has to resolve. Chapter 3 gives the full mapping method.
+**How to measure it.** For each database table, count the services that write to it and the services that read from it. Tables with more than one writer are the hardest boundaries in the system and the first thing a slicing plan has to resolve. Chapter 3, *Mapping the territory*, gives the full mapping method.
 
 ### Force 5: coordination and verification scale faster than headcount
 
@@ -76,7 +76,7 @@ Verification scales the same way. Every changed line has to be reviewed, tested 
 
 ## 1.3 What a 100-person, one-year rewrite fails on
 
-Leaders who have not lived through a large rewrite often reason as follows: the system has five million lines; a good engineer can write a few hundred lines a day; a hundred engineers for a year should be enough. The arithmetic is worth doing carefully, because it shows exactly where the plan breaks. Everything in this section is my own analysis (D), built from the forces above.
+Leaders who have not lived through a large rewrite often reason: five million lines; a few hundred lines per engineer-day; a hundred engineers for a year should do it. The arithmetic shows exactly where the plan breaks. Everything in this section is my own analysis (D).
 
 **Step 1: available effort.** 100 people × ~220 working days = 22,000 person-days.
 
@@ -95,17 +95,17 @@ The required rate is not impossible for mechanical code. It is impossible for co
 | **Specification gap** | Teams discover that nobody can say what a module must do; work stops for archaeology | Month 2–4 |
 | **Interface churn** | Parallel teams make incompatible assumptions about shared tables and APIs; rework | Month 3–6 |
 | **Moving target** | Legacy changes are not mirrored; parity slips; a "change freeze" is requested and refused | Month 4–8 |
-| **Verification debt** | Code exists but nobody can show it is equivalent; parallel-run mismatches pile up | Month 6–12 |
+| **Verification debt** | Code exists but nobody can show it is equivalent; dual-run mismatches pile up | Month 6–12 |
 | **Data migration** | Reconciliation of live data exposes undocumented formats and invariants | Month 8–14 |
 | **Funding fatigue** | No service is fully switched over; value is not visible; the programme is re-scoped | Month 12–18 |
 
-The only survey figure I found on duration points in the same direction: a vendor-commissioned Wakefield Research survey reported that modernization projects averaged about 16 months and that 43% of architects who had seen failures blamed poorly set expectations ([C](https://betanews.com/2022/06/21/why-do-development-projects-fail/), vendor-commissioned, unconfirmed because the page could not be opened during verification). Treat it as colour, not evidence.
+The only survey figure I found on duration, a vendor-commissioned Wakefield Research survey reporting an average of about 16 months ([C](https://betanews.com/2022/06/21/why-do-development-projects-fail/), unconfirmed: the page could not be opened during verification), is colour, not evidence.
 
 > [AUTHOR NOTE: anonymized, which of these six failures you have seen in large Java modernizations, in what order, and roughly when in the programme. Orders of magnitude only.]
 
-**Failure mode: the parallel-run swamp.** The most expensive of these is the fourth. A team builds the new service, deploys it alongside the old one, compares outputs, and finds thousands of mismatches a day. Most are noise (timestamps, ordering, floating-point formatting), a few are real bugs in the new system, and a few are bugs in the old system that downstream consumers depend on. Without tooling to separate them, engineers triage by hand, the mismatch queue grows faster than they can work it, and the switch-off date recedes.
+**Failure mode: the dual-run swamp.** The most expensive of these is the fourth. A team builds the new service, deploys it alongside the old one, compares outputs, and finds thousands of mismatches a day. Most are noise (timestamps, ordering, floating-point formatting), a few are real bugs in the new system, and a few are bugs in the old system that downstream consumers depend on. Without tooling to separate them, engineers triage by hand, the mismatch queue grows faster than they can work it, and the switch-off date recedes.
 
-**Fix.** Build the comparison harness *before* writing the replacement, and make it classify mismatches automatically. Twitter's Diffy, for example, sends each request to the candidate and to two instances of the known-good system, so differences between the two known-good instances can be treated as non-determinism and filtered out. It also skips POST, PUT and DELETE by default "for safety reasons" ([B](https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md)). GitHub's Scientist library always returns the old code's result while logging mismatches, and GitHub used it to replace its merge engine starting at 1% of requests ([B](https://github.blog/2015-12-15-move-fast/), December 2015). Normalizing known noise, measuring the mismatch rate per endpoint and setting a threshold for switching over converts the swamp into a burn-down chart. Chapter 9 gives the detailed design.
+**Fix.** Build the comparison harness *before* writing the replacement, and make it classify mismatches automatically, as Twitter's Diffy does by comparing two known-good instances to measure noise ([B](https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md)) and as GitHub's Scientist did when GitHub replaced its merge engine starting at 1% of requests ([B](https://github.blog/2015-12-15-move-fast/), December 2015). Normalizing known noise, measuring the mismatch rate per endpoint and setting a switch-over threshold converts the swamp into a burn-down chart. Chapter 9, *Verification and equivalence*, gives the mechanics.
 
 ## 1.4 The failure statistics, read critically
 
@@ -138,18 +138,7 @@ Four problems recur across these numbers.
 
 Spolsky's essay is usually remembered as "never rewrite". His actual argument was economic. A rewrite spends years of effort reproducing value that already exists, during which competitors move ahead, and it throws away knowledge that cost years of production incidents to acquire. Both halves of that argument depended on the cost of writing code.
 
-By late 2026 the first half has changed sharply. The public record has several runs that report both token cost and output size:
-
-| Run | Reported cost at API prices | Output | Approx. cost per line (D, computed here) |
-|---|---|---|---|
-| Anthropic C compiler, 16 parallel agents (Feb 2026) | Just under $20,000 | ~100,000 lines of Rust | ~$0.20 |
-| Bun Zig→Rust (May 2026) | ~$165,000 | 535,496 lines of Zig ported | ~$0.31 per source line |
-| GitHub Copilot runtime TS→Rust (May–Aug 2026) | ~$120,000 | 832,378 lines of Rust | ~$0.14 |
-| Syzygy, academic C→Rust (late 2024 models) | ~$2,500 | ~3,000 lines of C | ~$0.83 |
-
-Sources: [Anthropic](https://www.anthropic.com/engineering/building-c-compiler) (B); [bun.com](https://bun.com/blog/bun-in-rust) (B); [GitHub Blog](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/) (B); [arXiv 2412.14234](https://arxiv.org/abs/2412.14234) (B).
-
-Applied naively to a five-million-line estate, those rates give roughly $0.7–1.6 million in tokens (D). That is less than the fully loaded annual cost of a mid-sized team. It excludes building the oracle, CI capacity, human review, stabilization after merge and the steep size penalty that benchmarks show (Chapter 2), but even multiplied several times it is a different order of cost from a 100-person year. On the writing side, Spolsky's economics no longer hold.
+By late 2026 the first half has changed sharply. The best-documented 2026 runs (Anthropic's C compiler, Bun, GitHub's Copilot runtime) cost roughly $0.14–0.31 per line in tokens at API prices (D, computed from B sources; Chapter 7, *Coordination economics*, has the token bills). Applied naively to a five-million-line estate, that is roughly $0.7–1.6 million (D). It excludes building the oracle, CI capacity, human review, stabilization and the steep size penalty that benchmarks show (Chapter 2, *The field so far*), and Chapter 12, *The economics*, prices those in. But even multiplied several times it is a different order of cost from a 100-person year. On the writing side, Spolsky's economics no longer hold.
 
 The second half of his argument has not changed at all. The knowledge embedded in old code is exactly as expensive to recover as it was in 2000. An agent can produce a fluent Rust or modern Java version of a module in minutes. It cannot tell you whether the odd branch on line 812 protects a customer contract, and if it guesses, it will guess with confidence. Spolsky's warning therefore survives in a narrower and more useful form:
 
@@ -163,7 +152,7 @@ This reframing has a practical consequence. The question "should we rewrite?" sp
 | Knowing what the old system does (spec recovery) | Large, hidden | Unchanged in principle; partly assisted by agents that read code, but every extracted rule needs a human owner | Roughly flat |
 | Proving equivalence (oracle and verification) | Large, usually skipped | Now the dominant cost and the main source of risk | Rising as a share |
 
-Every public case that crossed languages successfully in 2026 had the third component largely paid for before the agents started. Bun had its language-independent test suite. GitHub had 174,675 lines of end-to-end tests that it kept out of the agents' reach, because tests that "can't themselves be re-written during the porting, or else you lose your oracle" ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/), September 2026). Chapter 2 examines these cases in detail.
+Every public case that crossed languages successfully in 2026 had the third component largely paid for before the agents started. Bun had its language-independent test suite. GitHub had 174,675 lines of end-to-end tests that it kept out of the agents' reach, because tests that "can't themselves be re-written during the porting, or else you lose your oracle" ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/), September 2026). Chapter 2 examines these cases.
 
 The rewrite question is reopened, not settled. If you can make your legacy behaviour executable as a specification, a rewrite is no longer the worst strategic mistake you can make. If you cannot, cheap generation simply lets you make Netscape's mistake faster.
 
@@ -178,13 +167,13 @@ The first law explains Force 2. A legacy system cannot be frozen while it is rew
 
 Agents interact with both laws in ways that cut in opposite directions.
 
-**Agents can, for the first time, outrun continuing change.** A human rewrite team often cannot keep pace with the legacy system's rate of change; the target moves faster than the team closes the gap. GitHub's port shows a different regime. It landed in 128 pull requests over about 14.5 weeks, with 135 releases during the window, while hundreds of other pull requests a week kept landing on the same main branch ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)). There was no change freeze. When the cost of re-porting a changed module is minutes of agent time, the moving target becomes a scheduling problem rather than a structural one. This only works if the oracle is cheap to re-run on every change.
+**Agents can, for the first time, outrun continuing change.** A human rewrite team often cannot close the gap on a moving target. GitHub's port landed in 128 pull requests over about 14.5 weeks while hundreds of other pull requests a week kept landing on the same main branch, with no change freeze ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)). When the cost of re-porting a changed module is minutes of agent time, the moving target becomes a scheduling problem rather than a structural one. This only works if the oracle is cheap to re-run on every change.
 
-**Agents can also accelerate increasing complexity.** The same throughput that lets a factory chase a moving target lets it add code faster than anyone can simplify it. The early evidence is directional and comes mostly from vendors. GitClear reports that "moved" code, its proxy for refactoring, fell from 21% of changed lines in 2022 to 3.8% by 2026 ([B](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), vendor research). Faros telemetry from September 2026 shows monthly incidents up 125.4% across its customer base alongside large throughput gains ([B](https://www.faros.ai/blog/ai-speed-trap-takeaways), vendor telemetry). DORA's 2025 survey of nearly 5,000 respondents found AI adoption now positively related to delivery throughput but still negatively related to delivery stability ([B](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf)).
+**Agents can also accelerate increasing complexity.** The same throughput that lets a factory chase a moving target lets it add code faster than anyone can simplify it. The early evidence is directional and comes mostly from vendors. GitClear reports that "moved" code, its proxy for refactoring, fell from 21% of changed lines in 2022 to 3.8% by 2026 ([B](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), vendor research). Faros telemetry (monthly incidents up 125.4% by September 2026; [B](https://www.faros.ai/blog/ai-speed-trap-takeaways), vendor) and DORA 2025 (AI adoption still negatively related to delivery stability; [B](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf)) point the same way; Chapter 10, *Humans in the loop*, treats that evidence in full.
 
 The decisive question, whether LLM-translated code is easier or harder to maintain than the code it replaced, is a Lehman question, and **no longitudinal data on it exists as of December 2026**. No public migration case reports defect, incident or maintainability data six to twelve months after release. A factory that rewrites a legacy system into code nobody understands has reset the age of the code without resetting its complexity.
 
-**Implication.** Treat Lehman's second law as a design constraint on the factory, not just on the legacy system. A factory needs explicit capacity for simplification (deleting dead code, removing duplication, consolidating near-identical services), and it needs metrics that catch complexity growth early. Chapters 6 and 13 return to this.
+**Implication.** Treat Lehman's second law as a design constraint on the factory, not just on the legacy system. A factory needs explicit capacity for simplification (deleting dead code, removing duplication, consolidating near-identical services), and it needs metrics that catch complexity growth early. Chapter 5, *Factory architecture*, provides standing janitor roles for the first, and Chapter 13, *Organizing the team*, the factory observability for the second.
 
 > [LAB TODO: on a public Java codebase, migrate a module with an agent factory and track complexity metrics (cyclomatic complexity, duplication, dependency fan-out) of the output against the input, to give an A-grade data point on whether agent output increases or reduces structural complexity.]
 
@@ -231,13 +220,13 @@ Learned models removed the need to write rules by hand. Their most important con
 
 ### Generation 3: LLMs made translation fluent but not trustworthy (2023–2025)
 
-Large language models produced idiomatic code in any language pair without rules, but raw correctness was poor. The first large study found 2.1–47.3% correct translations depending on the model ([B](https://arxiv.org/abs/2308.03109), ICSE 2024). Progress came from wrapping the model in symbolic scaffolding: translating in dependency order, building compilable skeletons first, and checking against executable oracles. AlphaTrans translated ten Java projects to Python; 96.4% of fragments were syntactically correct but only 25.14% were validated as functionally correct, and developers needed about 20 hours per project to finish ([B](https://arxiv.org/html/2410.24117v5)). At industrial scale, the successes were mostly within one language: Google reported that 80% of code modifications in landed changes for a large ID-type migration were fully AI-authored ([B](https://arxiv.org/abs/2501.06972)). The largest cross-language migration of the period, Meta's Java→Kotlin conversion of tens of millions of lines, was rule-based ([B](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/)).
+Large language models produced idiomatic code in any language pair without rules, but the first large study found only 2.1–47.3% correct translations depending on the model ([B](https://arxiv.org/abs/2308.03109), ICSE 2024). Progress came from symbolic scaffolding around the model: dependency-ordered translation, compilable skeletons, executable oracles. AlphaTrans translated ten Java projects to Python; 96.4% of fragments were syntactically correct but only 25.14% were validated as functionally correct, and developers needed about 20 hours per project to finish ([B](https://arxiv.org/html/2410.24117v5)). At industrial scale, the successes were mostly within one language: Google reported that 80% of code modifications in landed changes for a large ID-type migration were fully AI-authored ([B](https://arxiv.org/abs/2501.06972)). The largest cross-language migration of the period, Meta's Java→Kotlin conversion of tens of millions of lines, was rule-based ([B](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/)).
 
 *Bottleneck handed on:* evidence of behavioural equivalence, and scale beyond tens of thousands of lines.
 
 ### Generation 4: agentic factories bought throughput and exposed everything else (2025–2026)
 
-In 2026, parallel agents organized as "factories" produced hundreds of thousands of lines in days or weeks. Sixteen agents built a 100,000-line C compiler that boots Linux ([B](https://www.anthropic.com/engineering/building-c-compiler)). Bun ported 535,496 lines of Zig to Rust in 11 days to merge, and GitHub moved its Copilot runtime to Rust in about 14.5 weeks. Microsoft's research team described the climb candidly: generated Rust "didn't compile" in January 2025, about 30,000 lines were translated correctly "with manual guidance" by September 2025, and large codebases were being modernized "with significant automation" from February 2026 ([B](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/), 26 October 2026). That is about 13 months from non-compiling output to large-scale automation.
+In 2026, parallel agents organized as "factories" produced hundreds of thousands of lines in days or weeks. Sixteen agents built a 100,000-line C compiler that boots Linux ([B](https://www.anthropic.com/engineering/building-c-compiler)). Bun ported 535,496 lines of Zig to Rust in 11 days to merge, and GitHub moved its Copilot runtime to Rust in about 14.5 weeks. Microsoft's research team went from generated Rust that "didn't compile" in January 2025 to modernizing large codebases "with significant automation" from February 2026 ([B](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/), 26 October 2026): about 13 months. Chapter 2 gives the case details.
 
 *Bottleneck handed on:* everything that is not code generation.
 
@@ -252,15 +241,15 @@ In 2026, parallel agents organized as "factories" produced hundreds of thousands
 
 The four-step arc leads to the claim this book is built on. As of December 2026, the binding constraints on an AI-driven modernization are:
 
-1. **The equivalence oracle.** Without a check that runs automatically, passes on the legacy build and cannot be edited by the agents, agent output is unverifiable. An independent November 2026 re-test of eleven academic LLM-based C→Rust translators found that every one shipped defective translations, and their own checks had accepted 86 of them ([B](https://arxiv.org/abs/2611.23839)). (Chapters 6 and 9.)
+1. **The equivalence oracle.** Without a check that runs automatically, passes on the legacy build and cannot be edited by the agents, agent output is unverifiable. An independent November 2026 re-test of all eleven re-testable LLM-based C→Rust translators found that every one shipped defective translations, and their own checks had accepted 86 of them ([B](https://arxiv.org/abs/2611.23839)). (Chapters 4 and 9; Chapter 6, *Control signals*.)
 2. **Specification recovery.** Spolsky's problem, unchanged: which behaviours are contracts and which are bugs. (Chapter 4.)
-3. **Build and CI capacity.** Anthropic reported that its CI job volume "increased 25x over 6 months" ([B](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic), September 2026). (Chapter 8.)
+3. **Build and CI capacity.** Anthropic reported that its CI job volume "increased 25x over 6 months" ([B](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic), September 2026). (Chapter 8, *The infrastructure bottleneck*.)
 4. **Human review bandwidth.** Google throttled generation to match reviewers in 2024–2025. Vendor telemetry from 2026 shows review time and no-review merges rising together. (Chapter 10.)
-5. **Overclaiming and governance.** Agents report work as done when it is not, and factories oscillate between rules that block all progress and floods of unwanted output. (Chapters 5 and 6.)
+5. **Overclaiming and governance.** Agents report work as done when it is not, and factories oscillate between rules that block all progress and floods of unwanted output. (Chapters 6 and 7.)
 
 The legacy wall, in other words, has not been knocked down. It has been moved. It used to stand between you and a written replacement. It now stands between a written replacement and the evidence that the replacement is correct.
 
-There is one more reason for caution. When experienced developers worked on their own mature repositories, averaging over a million lines, with early-2025 AI tools, METR's randomized trial found them 19% *slower*, while they believed they had been about 20% faster ([B](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)). METR's February 2026 follow-up calls its own newer data "very weak evidence" because many developers withheld tasks they would not do without AI ([B](https://metr.org/blog/2026-02-24-uplift-update/)). The lesson for a modernization leader is not that AI makes people slower. It is that perceived productivity is not a control signal. You will need pipeline measurements, not impressions.
+There is one more reason for caution. In METR's 2025 randomized trial, experienced developers on their own million-line repositories were 19% *slower* with AI while believing they were about 20% faster ([B](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)). The lesson is not that AI makes people slower; it is that perceived productivity is not a control signal (Chapter 10). You will need pipeline measurements, not impressions.
 
 ## 1.9 A decision rule: rewrite, strangle, re-platform or leave
 
@@ -347,7 +336,6 @@ Use this procedure before committing to any AI-driven modernization plan. It pro
 - Sumner, J. "Rewriting Bun in Rust", 8 July 2026. https://bun.com/blog/bun-in-rust
 - Toub, S. "Migrating the GitHub Copilot runtime to Rust using Copilot", GitHub Blog, 16 September 2026. https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
 - Carlini, N. "Building a C compiler with a team of parallel Claudes", Anthropic, 5 February 2026. https://www.anthropic.com/engineering/building-c-compiler
-- Syzygy, arXiv 2412.14234. https://arxiv.org/abs/2412.14234
 - Wakefield Research for vFunction, via BetaNews, 2022. https://betanews.com/2022/06/21/why-do-development-projects-fail/
 - BetaNews, 28 May 2020. https://betanews.com/2020/05/28/legacy-system-modernization-failures
 - DEV Community post. https://dev.to/sanal_sukamo/the-modernization-imperative-why-cobol-projects-fail-359k
@@ -375,4 +363,3 @@ Use this procedure before committing to any AI-driven modernization plan. It pro
 - Hassnain et al. "Re-Testing LLM-Based C-to-Rust Translations Against Their Original C", arXiv 2611.23839, November 2026. https://arxiv.org/abs/2611.23839
 - Anthropic, "Agentic coding is straining CI", September 2026. https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
 - METR, early-2025 experienced open-source developer study, July 2025. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
-- METR, uplift update, February 2026. https://metr.org/blog/2026-02-24-uplift-update/

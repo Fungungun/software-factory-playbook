@@ -1,8 +1,8 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 5. Factory architecture
 
-A software factory is not "many agents". It is a set of roles, a way of cutting work into units, and a set of rules about who may write what, when and against which verdict. In 2025 and 2026 the public record filled with large runs: a C compiler built by sixteen agents, a browser written by hundreds, two production runtimes ported to Rust, and a framework upgrade across 180 microservices. Their topologies differ, but they agree on a few structural facts. Parallel *reading* and *verifying* are cheap and safe. Parallel *writing* is dangerous unless each writer owns its own slice and that slice has its own pass/fail signal. Flat peer coordination collapses under contention. Hierarchies with a separate judge work better, and central integrators become bottlenecks. Bulk patterns belong to deterministic tools, and agents earn their tokens on the long tail. This chapter turns those facts into an architecture you can build for a large Java estate, and it marks the places where the evidence is still thin.
+A software factory is not "many agents". It is a set of roles, a way of cutting work into units, and a set of rules about who may write what, when and against which verdict. In 2025 and 2026 the public record filled with large runs: a C compiler built by sixteen agents, a browser written by hundreds, two production runtimes ported to Rust, and a framework upgrade across 180 microservices. Their topologies differ, but they agree on a few structural facts. Parallel *reading* and *verifying* are cheap and safe. Parallel *writing* is dangerous unless each writer owns its own work unit and that unit has its own pass/fail signal. Flat peer coordination collapses under contention. Hierarchies with a separate judge work better, and central integrators become bottlenecks. Bulk patterns belong to deterministic tools, and agents earn their tokens on the long tail. This chapter turns those facts into an architecture you can build for a large Java estate, and it marks the places where the evidence is still thin.
 
 ## What you'll be able to do
 
@@ -19,11 +19,11 @@ The most useful sentence in the 2026 literature on multi-agent coding comes from
 
 The reasoning goes back to Cognition's June 2025 essay, which set out two principles: "Share context, and share full agent traces, not just individual messages," and "Actions carry implicit decisions, and conflicting decisions carry bad results" ([B/D](https://cognition.ai/blog/dont-build-multi-agents), 12 June 2025). Its example is small and memorable. Two sub-agents were asked to build parts of a Flappy Bird clone. One produced a Super-Mario-style background, the other a bird that did not match, because neither saw the other's decisions.
 
-A legacy modernization has the same problem at much larger scale. Every edit embeds decisions: which exception type to throw, how to map a `java.util.Date` to `java.time`, whether a DAO method keeps its transaction boundary. Two writers on the same slice will make different decisions, and the conflict will not surface as a merge conflict. It will surface weeks later as a behavioural difference.
+A legacy modernization has the same problem at much larger scale. Every edit embeds decisions: which exception type to throw, how to map a `java.util.Date` to `java.time`, whether a DAO method keeps its transaction boundary. Two writers on the same work unit will make different decisions, and the conflict will not surface as a merge conflict. It will surface weeks later as a behavioural difference.
 
 The rule this chapter builds on is therefore:
 
-> **Many readers, many verifiers, one writer per slice.**
+> **Many readers, many verifiers, one writer per work unit.**
 
 Everything else, including the hierarchy, the judge, the worktrees and the codemods, is machinery for keeping that rule true while running many agents at once.
 
@@ -63,7 +63,7 @@ Two further details matter for architecture. Cursor built an **integrator** role
 
 Cursor also chose different models for different roles. As of January 2026 it found GPT-5.2 "much better at extended autonomous work", Opus 4.5 inclined to "stop earlier and take shortcuts", and GPT-5.2 a better planner than GPT-5.1-Codex. Treat these as dated observations, not rankings. The durable point is that planner, worker and judge are different jobs, and they may warrant different models (Chapter 7 covers the cost side).
 
-The output was large: a browser of "over 1 million lines of code across 1,000 files" in close to a week, plus an in-place Solid→React migration of Cursor's own codebase (+266K/−193K lines over three weeks) that was "passing CI" but "still needs careful review". Output volume is not quality. When the browser was announced its CI was failing and the repository had no build instructions. Both were fixed within about a day, and an independent build found pages "legible and … mostly correct" with "very obvious rendering glitches" ([C](https://simonwillison.net/2026/Jan/19/scaling-long-running-autonomous-coding/), 19 January 2026).
+The output was over a million lines for a browser in close to a week, but output volume is not quality: the browser's CI was failing at announcement, and an in-place Solid→React migration "still needs careful review" (Chapter 2 has the case details).
 
 ### No orchestrator at all: lock files and a shared upstream
 
@@ -106,7 +106,7 @@ The evidence looks contradictory at first. Cursor removed its central integrator
 
 Read this way, the C-compiler run *did* have central verification: the test suite and later CI. What it lacked was a central planner, and it got away without one because the test suite generated independent tasks for free.
 
-## 5.4 Work-unit design: each slice has its own verdict and a single writer
+## 5.4 Work-unit design: each work unit has its own verdict and a single writer
 
 ### The C-compiler kernel episode
 
@@ -214,7 +214,7 @@ The single-writer rule needs physical isolation to hold. The public runs and ven
 - **One checkout per writer.** Claude Code's documentation recommends running parallel sessions in git worktrees "so concurrent edits don't collide. … Each git worktree is a separate checkout on its own branch" ([B](https://code.claude.com/docs/en/common-workflows)). The C-compiler run went further: separate container, separate clone, merge-back through a shared upstream. Bun gave each shard its own worktree.
 - **One sandbox per writer.** Separate ports, databases, temporary directories and, where possible, containers. Shopify found that "just three or four [agentic] workflows were enough to max out a laptop" and built per-session remote environments ([B](https://shopify.engineering/remote-dev)). Chapter 8 covers shared build caches across worktrees, which is where JVM builds hurt most.
 - **A restricted command set.** Bun restricted git commands after agents clobbered each other with `stash` and `reset`. In the C-compiler run one agent ran `pkill -9 bash` and killed its own loop. Deny destructive commands (history rewrites, force pushes, process kills outside the sandbox) by policy, not by prompt.
-- **Serialised hot files.** Lockfiles, root build files, shared database migration directories and generated API clients are touched by many units. Route edits to them through a single owner or a merge-queue step rather than letting every writer change them (KB-0002).
+- **Serialised hot files.** Lockfiles, root build files, shared database migration directories and generated API clients are touched by many units. Route edits to them through a single owner or a merge-queue step rather than letting every writer change them.
 - **Fresh sessions with written state.** The C-compiler agents started a new session per task and kept state in README and progress files. Cursor's judge started each cycle fresh. Long-lived contexts drift; written state survives a restart and can be audited.
 - **Leases, not locks.** A claim should expire unless renewed. Cursor's agents forgot to release locks and failed while holding them. A lease with a heartbeat returns a crashed agent's unit to the queue automatically.
 
@@ -224,14 +224,14 @@ The single-writer rule needs physical isolation to hold. The public runs and ven
 
 The most cost-effective factories do not ask agents to do what a rule can do. Across the public cases, bulk work is increasingly deterministic:
 
-- **Meta** converted "tens of millions of lines" of Android Java to Kotlin with about 50 preprocessing steps, IntelliJ's J2K converter and about 150 postprocessing steps. The pipeline was rule-based, not LLM-based ([B](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/), December 2024).
-- **Brex** upgraded 180 Micronaut 3→4 microservices in one engineer-month with a pipeline that "combines deterministic scripting (for predictable syntax changes) with LLM reasoning". A year earlier, 50 services had taken three engineers a full quarter. That is a **32× per-capita** gain against a real prior baseline, which is rare in this literature ([B](https://www.brex.com/journal/agent-automations-for-big-migrations), 22 July 2026).
+- **Meta** converted "tens of millions of lines" of Android Java to Kotlin with a rule-based pipeline around IntelliJ's J2K converter, not an LLM ([B](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/), December 2024).
+- **Brex** upgraded 180 Micronaut 3→4 microservices in one engineer-month by combining "deterministic scripting (for predictable syntax changes) with LLM reasoning", a **32× per-capita** gain against a real prior baseline ([B](https://www.brex.com/journal/agent-automations-for-big-migrations), 22 July 2026; Chapter 2 has the case).
 - **Stripe** runs its unattended "Minions" through "blueprints", "workflows defined in code" that "combine the determinism of workflows with agents' flexibility", with agent nodes only where flexibility is needed ([B](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2)).
 - **Uber** reportedly fell back to OpenRewrite for a JUnit migration after a generative approach failed to migrate several test files at a time, using AI for debugging instead ([C](https://zylos.ai/research/2026-04-18-llm-powered-code-migration-at-scale/), unconfirmed aggregator).
 
 The counterweight is that recipes alone rarely finish a migration. On FreshBrew, a benchmark of 228 Maven repositories that build on JDK 8 and fail on JDK 17, a rule-based OpenRewrite baseline reached **7.0%** end-to-end success, against **52.3%** for an agent built on Gemini 2.5 Flash ([B](https://arxiv.org/abs/2510.04852)). The recipe handles the predictable transformations; the residual compile errors, test failures and library quirks are what defeat it. That residual is the agents' job.
 
-Airbnb's Enzyme→RTL migration shows the shape of that residual ([B](https://airbnb.tech/?p=366)). The first bulk run migrated **75%** of ~3,500 files in four hours. Four days of "sample, tune, sweep" reached **97%**, with hard files retried 50–100 times. The last **3%** took another week by hand. Plan for this curve: a fast bulk pass, a tuning period, and a manual tail.
+Airbnb's Enzyme→RTL migration shows the shape of that residual: **75%** of ~3,500 files in a four-hour bulk run, **97%** after four days of tuning, the last **3%** by hand in a week ([B](https://airbnb.tech/?p=366)). Plan for this curve: a fast bulk pass, a tuning period, and a manual tail.
 
 ### Decision rule: recipe, agent or human
 
@@ -248,7 +248,7 @@ The point of the first row is not only cost. A recipe is deterministic and audit
 
 ## 5.7 A reference architecture for Java modernization
 
-The reader's earlier notes (KB-0001, KB-0003) proposed a five-role pipeline for modernizing a Java estate: parallel **module analysts** that extract behavioural specifications, a single **architect** agent that fixes interfaces, parallel **implementers**, an independent **equivalence tester** that builds tests from legacy behaviour, and a **cross-model reviewer**. The 2026 evidence supports the shape and refines it in three places:
+The working notes behind this book proposed a five-role pipeline for modernizing a Java estate: parallel **module analysts** that extract behavioural specifications, a single **architect** agent that fixes interfaces, parallel **implementers**, an independent **equivalence tester** that builds tests from legacy behaviour, and a **cross-model reviewer**. The 2026 evidence supports the shape and refines it in three places:
 
 1. **Slice by verdict, not only by module.** Analysts should produce both a specification and a per-slice verdict (characterization tests, a differential harness configuration). A module without a verdict is not ready for implementers.
 2. **The tester's oracle must pass on legacy first and be write-protected from implementers.** Tests derived from the *new* code encode the new code's bugs. This is GitHub's "protect the oracle from the agent" ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)), developed in Chapter 6.
@@ -288,7 +288,7 @@ Read the diagram by its arrows. Information flows *into* writers only through th
 | Module analyst | Legacy code, logs, schemas, traffic samples | Specs, characterization tests (reviewed), verdict config | What the legacy code *does* | Behaviour looks like a bug, not a contract |
 | Interface owner | Specs, cross-service calls | Interface documents, mapping documents | Contracts and idiom mappings | A change affects another team's consumers |
 | Implementer | Its unit, frozen interfaces, mapping docs | Code in its write scope only | Local implementation | Spec conflict; attempt budget spent |
-| Equivalence tester | Legacy build, specs | Oracle (protected tree) | Whether the oracle is strong enough (Chapter 6) | Oracle fails on legacy; mutation score too low |
+| Equivalence tester | Legacy build, specs | Oracle (protected tree) | Whether the oracle is strong enough (Chapters 4 and 9) | Oracle fails on legacy; mutation score too low |
 | Reviewer ×2 | Diff, unit, evidence — *not* the implementer's transcript | Review verdict | Accept / reject with reasons | Disagreement between reviewers |
 | Judge | Evidence, CI results, held-out results, reviews | Unit state | Done / not done | Evidence missing or contradictory |
 | Janitors | Merged code | Small cleanup units (via planner) | Deduplication, docs, performance | — |
@@ -299,13 +299,7 @@ The janitor row follows the C-compiler run. In a migration, duplicated helpers a
 
 ## 5.8 Keep the orchestration thin: harness half-life
 
-Architecture built around today's model weaknesses has a short half-life. Three data points:
-
-- Yegge wrote that "Gas Town fell apart at the seams with Opus 4.7" because of a "'just two more things' tic" ([B](https://simonwillison.net/2026/Aug/4/), 4 August 2026), and later rebuilt his factory from scratch on a newer model ([B](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt)).
-- Anthropic "removed over 80% of Claude Code's system prompt" for its Claude 5-generation models "with no measurable loss on our coding evaluations" ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), 24 July 2026; no evaluation data published).
-- AgentModernize's multi-agent specification pipeline helped weaker models but not stronger ones, which did better with single prompts ([B](https://arxiv.org/abs/2605.17535), small synthetic benchmark).
-
-The architectural consequence (D) is to separate the factory into layers with different expected lifetimes:
+Architecture built around today's model weaknesses has a short half-life. Yegge wrote that "Gas Town fell apart at the seams with Opus 4.7" because of a "'just two more things' tic", adding that "it had other problems, too" ([B](https://simonwillison.net/2026/Aug/4/), 4 August 2026), and Anthropic removed over 80% of Claude Code's system prompt for its Claude 5-generation models ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), 24 July 2026). Chapter 14 covers the absorption record and how to qualify a new model. The architectural consequence (D) is to separate the factory into layers with different expected lifetimes:
 
 - **Long-lived:** the oracle, the work-unit schema, the evidence contract, isolation and build infrastructure, the merge queue, the role charters. These encode your system's truth and your risk policy. A better model does not make them obsolete.
 - **Short-lived:** prompts, planning heuristics, decomposition hints, retry strategies, model-specific workarounds. Expect to rewrite them at each model generation, and keep a regression suite of representative units so that you can tell whether a model upgrade broke the factory before it reaches production.
@@ -340,7 +334,7 @@ The architectural consequence (D) is to separate the factory into layers with di
 
 ## Key takeaways
 
-- The architectural invariant is **one writer per slice**; reading and verifying parallelise freely.
+- The architectural invariant is **one writer per work unit**; reading and verifying parallelise freely.
 - Flat peer coordination fails under contention (Cursor: **20 agents → throughput of 2–3**). A hierarchy of planners, workers and a judge, with periodic fresh starts, is the configuration that scaled. Central integrators become bottlenecks; central *verification* is what limits error propagation.
 - A work unit is defined by an **independent verdict**, not by a module boundary. When the verdict is monolithic, parallel writers give no speedup; build a reference-oracle slice instead, as the C-compiler team did with GCC.
 - Multi-agent systems cost about **15×** the tokens of chat. Returns to agent count depend on the task (from **+80.8% to −70.0%**), and diversity beats headcount for judgement roles.
@@ -367,10 +361,8 @@ The architectural consequence (D) is to separate the factory into layers with di
 - Kim et al., "Towards a Science of Scaling Agent Systems", arXiv 2512.08296 — https://arxiv.org/abs/2512.08296
 - Meta Engineering, "Translating Java to Kotlin at scale", Dec 2024 — https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/
 - Microsoft Command Line, "Cheap code, precious trust: Code modernization at scale", 26 Oct 2026 — https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/
-- AgentModernize, arXiv 2605.17535 — https://arxiv.org/abs/2605.17535
 - Agensh, arXiv 2609.26781 — https://arxiv.org/abs/2609.26781
 - Shopify Engineering, remote development environments — https://shopify.engineering/remote-dev
-- Simon Willison, notes on Cursor's experiment, 19 Jan 2026 — https://simonwillison.net/2026/Jan/19/scaling-long-running-autonomous-coding/
 - Simon Willison, quoting Steve Yegge, 4 Aug 2026 — https://simonwillison.net/2026/Aug/4/
 - Software Engineering Daily #1980, Steve Yegge transcript, 24 Nov 2026 — https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt
 - Stripe, "Minions" Part 2 — https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2

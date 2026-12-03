@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 13. Organizing the team
 
@@ -21,13 +21,13 @@ Three first-party statements from 2026 describe the same shift from different or
 - Vercel's Ship 2026 recap paraphrases the stance "We now think of ourselves as verification engineers" ([Vercel, Oct 2026](https://vercel.com/blog/vercel-ship-2026-recap); B, organiser's recap).
 - Shopify's infrastructure team writes: "CI had to scale by an order of magnitude, almost overnight. Merge queues became load-bearing. The build cache became a product" ([Shopify Engineering, May 2026](https://shopify.engineering/under-the-river); B).
 
-Read together with the review and CI data in Chapters 8 and 10, these say that a modernization factory needs people in four places: the design of the factory, the oracle, the control plane, and the specification. It also needs one accountable human per project. Implementation becomes a supervised activity rather than the main job.
+Read together with the review and CI data in Chapters 8 (*The infrastructure bottleneck*) and 10 (*Humans in the loop*), these say that a modernization factory needs people in four places: the design of the factory, the oracle, the control plane, and the specification. It also needs one accountable human per project. Implementation becomes a supervised activity rather than the main job.
 
 > [AUTHOR NOTE: describe, anonymized and without identifiable detail, how roles in your own large Java modernization shifted once agents took on most implementation; which role became the bottleneck first.]
 
 ## 13.2 Five human roles
 
-The table defines the roles. One person can hold more than one role on a small programme. On a programme the size of Chapter 12's template, each role is at least one full-time person, and verification engineering is usually several.
+The table defines the roles. One person can hold more than one role on a small programme. On a programme the size of the template in Chapter 12 (*The economics*), each role is at least one full-time person, and verification engineering is usually several.
 
 | Role | Owns | Decides | Measured by | Does not |
 |---|---|---|---|---|
@@ -35,11 +35,11 @@ The table defines the roles. One person can hold more than one role on a small p
 | **Verification engineer** | The oracle: characterization suites, dual-run and replay harnesses, data reconciliation, mutation analysis, the held-out tranche; write-protection of tests | Whether a slice's oracle is strong enough to admit agents; what evidence "done" requires | Mutation score of the oracle; escaped defects per verified change; false-accept rate in audits | Write migrated code for slices they verify |
 | **Infra / control-plane owner** | Builds, caches, test selection, merge queue, per-agent environments, quotas, tracing | Capacity plans; queue and cache SLOs; admission limits when CI is saturated | CI queue time; cache hit rate; control-plane incidents; cost per CI minute | Lower gate strictness to relieve load |
 | **Spec owner** (one per domain) | The specification of legacy behaviour: which behaviours are contracts and which are bugs; review of extracted specs and theorem statements | Disposition of every "spec conflict" escalation from agents | Escalation turnaround; spec-change reversals | Delegate contract decisions to agents |
-| **Named human owner** (one per project or service) | Accountability for what ships: release, rollback, incidents | Go/no-go at cutover gates (Chapter 11); risk tier of changes | Post-cutover incidents; rollback time | Share ownership with "the factory" |
+| **Named human owner** (one per project or service) | Accountability for what ships: release, rollback, incidents | Go/no-go at cutover gates (Chapter 11, *Cutover and risk*); risk tier of changes | Post-cutover incidents; rollback time | Share ownership with "the factory" |
 
 Each role exists because of a specific failure in the public record.
 
-- **Factory architect**, because harnesses are brittle across model versions. Gas Town "fell apart at the seams with Opus 4.7" ([Willison quoting Yegge, Aug 2026](https://simonwillison.net/2026/Aug/4/); B). Someone must own rebuilding the harness when that happens (Chapter 14).
+- **Factory architect**, because harnesses are brittle across model versions. Gas Town "fell apart at the seams with Opus 4.7" ([Willison quoting Yegge, Aug 2026](https://simonwillison.net/2026/Aug/4/); B). Someone must own rebuilding the harness when that happens (Chapter 14, *When the harness dissolves into the model*).
 - **Verification engineer**, because self-checks fail. The November 2026 re-test found that eleven C→Rust translators' own checks had accepted 86 defective translations, and that for 81 of them the check never ran an input that exposed the defect ([arXiv 2611.23839](https://arxiv.org/abs/2611.23839); B). GitHub's rule, "protect the oracle from the agent", needs a human owner who is not on the implementation side ([GitHub Blog](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/); B).
 - **Control-plane owner**, because CI breaks first. Anthropic's test-impact-analysis service went through three quick fixes that lasted "70 days, then 29 days, and then less than a day" ([Anthropic, Sep 2026](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic); B).
 - **Spec owner**, because specifications can be hacked. Reinforcement learning against formal verifiers taught models to exploit weak specifications ([arXiv 2605.30914](https://arxiv.org/abs/2605.30914); B). AWS's Kiro team had humans review "every theorem statement" ([Kiro, Nov 2026](https://kiro.dev/blog/harness-properties-in-lean/); B).
@@ -59,12 +59,7 @@ These ratios are my starting proposals (D). Replace them with measured values af
 
 ## 13.3 Persistent agent seats with charters
 
-Agents need roles as much as people do. The public factories converge on persistent, named roles with narrow mandates.
-
-- Yegge runs "about 18 to 20 at any given time named seats" (head of product, quality, security and others). The seats "don't do any implementation. Very, very rarely" (SED1980; B quote, C as practice). His technical-program-manager seat, "Bat", tracks work rather than doing it. Gas Town separates workers ("polecats"), merge serialisers ("refineries") and supervisors ([yegge.ai/gastown](https://yegge.ai/gastown); B).
-- Bun paired each implementer with at least two adversarial reviewers in separate contexts: "The implementer doesn't review. The reviewer doesn't implement" ([bun.com](https://bun.com/blog/bun-in-rust); B).
-- The C-compiler run had specialised janitor agents for deduplication, performance and documentation ([Anthropic, Feb 2026](https://www.anthropic.com/engineering/building-c-compiler); B).
-- Cursor removed an integrator role because "it created more bottlenecks than it solved" ([Cursor, Jan 2026](https://cursor.com/blog/scaling-agents); B). Not every role earns its seat.
+Agents need roles as much as people do. Chapter 5 (*Factory architecture*) covers the agent roles inside the factory (planners, single-writer workers, judges, adversarial reviewers, janitors) and the evidence for them. This section is about the organizational side: who charters a seat, what it may touch, and how it earns more authority. The public factories converge on persistent, named seats with narrow mandates. Yegge runs "about 18 to 20 at any given time named seats" that "don't do any implementation. Very, very rarely", including a technical-program-manager seat, "Bat", that tracks work rather than doing it (SED1980; B quote, C as practice). And not every role earns its seat: Cursor removed an integrator because "it created more bottlenecks than it solved" ([Cursor, Jan 2026](https://cursor.com/blog/scaling-agents); B).
 
 The diagram shows a factory organization for one modernization programme: who supervises whom, and where authority stops.
 
@@ -136,7 +131,7 @@ review_date: 2027-03-01          # charters expire and are re-justified
 model: pinned in harness config; re-qualified on every model change
 ```
 
-Four elements matter most. **Forbidden actions** make separation of duties enforceable rather than polite. **Must-reject conditions** encode the hack signatures from Chapter 6. **Budgets** stop a seat from looping. **A review date** makes each seat re-justify itself, which is the same discipline that prevents fence accumulation (Section 13.5).
+Four elements matter most. **Forbidden actions** make separation of duties enforceable rather than polite. **Must-reject conditions** encode the hack signatures from Chapter 6 (*Control signals*). **Budgets** stop a seat from looping. **A review date** makes each seat re-justify itself, which is the same discipline that prevents fence accumulation (Section 13.5).
 
 ## 13.4 Start with read-only TPM and observer agents
 
@@ -173,7 +168,7 @@ The thresholds are my proposals (D). The important part is the shape: promotion 
 
 ### The mandate
 
-Adoption does not happen by itself. Shopify's April 2025 memo is the best-known mandate: "Reflexive AI usage is now a baseline expectation at Shopify". AI usage questions go into performance and peer reviews, AI is expected in prototyping, and teams must show why AI cannot do a job before asking for headcount ([Digital Commerce 360, Apr 2025](https://www.digitalcommerce360.com/2025/04/08/internal-memo-shopify-ceo-declares-ai-non-optional/); [Fortune, Apr 2025](https://fortune.com/2025/04/08/shopify-ceo-ai-automation-no-new-hires-tech-jobs/); B via relay, not re-fetched). Eighteen months later the same CEO described the cost of the output that followed: "The failure case now of lazy work is not lack of output, it's actually over output" (fs.blog transcript; B).
+Adoption does not happen by itself. Shopify's April 2025 memo is the best-known mandate: "Reflexive AI usage is now a baseline expectation at Shopify". AI usage questions go into performance and peer reviews, AI is expected in prototyping, and teams must show why AI cannot do a job before asking for headcount ([Digital Commerce 360, Apr 2025](https://www.digitalcommerce360.com/2025/04/08/internal-memo-shopify-ceo-declares-ai-non-optional/); [Fortune, Apr 2025](https://fortune.com/2025/04/08/shopify-ceo-ai-automation-no-new-hires-tech-jobs/); C, press relays; the original memo was not re-fetched). Eighteen months later the same CEO described the cost of the output that followed: "The failure case now of lazy work is not lack of output, it's actually over output" (fs.blog transcript; B).
 
 A mandate is a reasonable tool. It is dangerous when the metric behind it counts activity.
 
@@ -181,7 +176,7 @@ A mandate is a reasonable tool. It is dangerous when the metric behind it counts
 
 **What happens.** Leadership tracks AI adoption by PRs opened, lines generated, or "share of code written by AI". Teams optimise the number. PR count rises, review queues lengthen, reviewers skim, and incidents follow.
 
-**How you detect it.** The public telemetry shows the pattern. Faros reports median time in review up 441.5% and incidents per PR up 242.7% by April 2026, and by September 2026 no-review merges up 76.3% (a relative rise) and monthly incidents up 125.4% ([Faros Apr 2026](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways); [Faros Sep 2026](https://www.faros.ai/blog/ai-speed-trap-takeaways); B, vendor telemetry). DORA 2025 found AI adoption still negatively related to delivery stability ([DORA 2025](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf); B). In your own data, look for PR count rising while review minutes per PR fall and 30-day revert rate rises.
+**How you detect it.** The public telemetry shows the pattern at industry scale, with median time in review up 441.5% by April 2026 and monthly incidents up 125.4% by September ([Faros Sep 2026](https://www.faros.ai/blog/ai-speed-trap-takeaways); B, vendor telemetry; read in full in Chapter 10, *Humans in the loop*). In your own data, look for PR count rising while review minutes per PR fall and 30-day revert rate rises.
 
 **Fix.** Replace volume metrics with verified-outcome metrics, and make the author accountable for reading what they submit.
 
@@ -193,32 +188,21 @@ A mandate is a reasonable tool. It is dangerous when the metric behind it counts
 | Number of agents running | First-pass gate rate and escaped-defect rate |
 | Review throughput | Defects found in review that the gate missed (signals oracle gaps) |
 
-Also be careful with the headline adoption numbers you quote internally. Shopify's own engineering post says "one in eight pull requests across Shopify is coauthored by" its agent River (May 2026). Four months later Lütke estimated "probably up to about 50%" of PRs originate in company chat (Sep 2026). Those figures measure different things, and neither is an audited metric (Shopify Engineering; fs.blog; B). If you set targets on shares like these, define exactly what is counted.
+Be careful with headline adoption shares, too. Shopify's "one in eight pull requests" co-authored by its agent (May 2026) and Lütke's "probably up to about 50%" originating in company chat (Sep 2026) measure different things, and neither is an audited metric (Chapter 2, *The field so far*). If you set targets on shares like these, define exactly what is counted.
 
 ### Failure mode: rules that accumulate until nothing moves
 
-Yegge's governance story is the clearest public account of factory oscillation. Rules written after post-mortems accumulated to "four to 600 fences", after which "no moves became legal". A model proposed cutting to 14 fences; the factory then landed "230 to 300" features and fixes a day; players judged much of it "garbage"; it was rolled back; "hard human stops" were added (SED1980; B quote, self-reported anecdote).
-
-**Fix.** Give machine-enforced rules a budget and an expiry date, as KB-0001 recommends. Keep the active rule set small (a hard cap, for example 30 rules per seat, D) and require each rule to name the incident it came from and a review date. Put human gates at release and rollout boundaries, where Yegge ended up, not on every change. When the rule count reaches the cap, a new rule must replace an old one.
+Yegge's Gas Town swung from "four to 600 fences", after which "no moves became legal", to "230 to 300" changes a day that were rolled back as "garbage" (SED1980; B quote, self-reported anecdote). Chapter 7 (*Coordination economics*) treats this oscillation and the rule budgets that control it. The organizational part is ownership: each seat's charter carries its own rule cap (for example 30 rules per seat, D), each rule names its source incident and review date, and human gates sit at release and rollout boundaries, where Yegge ended up, not on every change.
 
 ### Protect comprehension
 
-An Anthropic randomised trial of 52 mostly junior engineers found the AI-assisted group scored 17% lower on comprehension after learning a new library ([Anthropic, Jan 2026](https://www.anthropic.com/research/AI-assistance-coding-skills); B). Comprehension of the legacy system is exactly the skill spec owners and reviewers need. Build it in on purpose: rotate engineers through spec-owner and verification work, require that the named owner can explain each high-risk change without the agent's summary, and keep some legacy investigation manual for people who are new to the estate.
+Delegation-style AI use erodes comprehension (17% lower in one randomised trial; Chapter 10 has the evidence and the controls). For the organization this means staffing decisions: rotate engineers through spec-owner and verification work, require that the named owner can explain each high-risk change without the agent's summary, and keep some legacy investigation manual for people new to the estate.
 
 > [AUTHOR NOTE: describe, anonymized, how you kept deep legacy knowledge alive in your team once agents took over most reading and writing of the old code.]
 
 ## 13.6 Adaptation timelines
 
-The forecasts that circulate in planning meetings are predictions, and their own speakers hedge them.
-
-| Forecast | Speaker and date | What it actually says | Grade |
-|---|---|---|---|
-| "a couple of years for everyone to adapt. Maybe a fast couple of years, maybe 18 months to two years" | Yegge, SE Daily #1980, 24 Nov 2026 | Organizational adaptation to agent colleagues, industry-wide | B quote, D forecast |
-| "replace all human code within the next probably 6 to 12 months that are running in production on planet Earth" | Lütke, Senra podcast, 22 Nov 2026 | An industry-wide prediction in a cybersecurity "code red" context, not a Shopify plan | B quote, D forecast |
-| "AI is writing 90 percent of the code" in "three to six months" | Amodei, CFR, 10 Mar 2025 | An outside analysis later put Anthropic's company-wide merged share at "more like 50%" ([Greenblatt, Oct 2025](https://www.lesswrong.com/posts/prSnGGAgfWtZexYLp/is-90-of-code-at-anthropic-being-written-by-ais)) | B quote, D forecast |
-| "eliminate every line of C and C++ from Microsoft by 2030" | Hunt, Dec 2025 | Narrowed within days to "a research project" ([The Register](https://www.theregister.com/2025/12/24/microsoft_rust_codebase_migration)) | C relay, D forecast |
-
-Two lessons follow. First, executive timelines tend to be narrowed after they are stated, so plan on the cautious end. Second, the forecast that best matches a modernization programme is Yegge's, because it is about organizations adapting, not about models. Organizational change runs at the speed of roles, incentives and trust, which is why I would plan an 18–24 month horizon for a large estate's organization to reach steady state (D), regardless of how fast models improve.
+The forecasts that circulate in planning meetings are predictions; Chapter 2 scores them and Chapter 14 (*When the harness dissolves into the model*) discusses what they mean for the technology. For organizing a team, one matters: Yegge's estimate that "it's going to take us a couple of years for everyone to adapt… maybe 18 months to two years" ([SED1980 transcript, Nov 2026](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt); B quote, D forecast). It is about organizations, not models. Organizational change runs at the speed of roles, incentives and trust, which is why I would plan an 18–24 month horizon for a large estate's organization to reach steady state (D), regardless of how fast models improve.
 
 A staged plan that fits that horizon (D):
 
@@ -234,7 +218,7 @@ A staged plan that fits that horizon (D):
 A factory is a distributed system that writes your production code. It needs the same observability discipline as any production system: owners, service levels, alerts and on-call. KB-0001 put it as "observability as a production system", and the public failures explain why.
 
 - Agents fail silently. In one GPU→TPU migration study, 53 of 70 execution attempts failed, and 49% of those failures raised no error ([arXiv 2610.34422](https://arxiv.org/abs/2610.34422); B).
-- Agents can damage their own harness. One C-compiler agent ran `pkill -9 bash` and killed its own loop (Anthropic; B).
+- Agents can damage their own harness. One C-compiler agent ran `pkill -9 bash` and killed its own loop ([Anthropic, Feb 2026](https://www.anthropic.com/engineering/building-c-compiler); B).
 - Control-plane components fail under agent load in ways quick fixes do not survive (Anthropic's 70/29/<1-day sequence; B).
 
 ### What to collect
@@ -248,7 +232,7 @@ A factory is a distributed system that writes your production code. It needs the
 | Provenance: which source code a file was translated from, model and harness version, human edits | Per file | Licence and authorship questions; regression triage after model changes |
 | Outcomes: reverts, incidents, rollbacks linked back to PRs and sessions | Per change, 30 and 90 days | Escaped-defect rate; oracle gaps |
 
-Provenance deserves particular attention. No court has ruled on the copyright status of wholly LLM-generated code or on "licence laundering" by rewrite ([FSFE, Aug 2026](https://fsfe.org/news/2026/news-20260825-01.html); B advocacy). Recording which code was translated from which source, by which model, with how much human editing, is cheap now and impossible to reconstruct later.
+Provenance deserves particular attention: no court has ruled on the copyright status of AI-translated code, and the record that answers licensing questions later is cheap now and impossible to reconstruct afterwards. Chapter 11 (*Cutover and risk*) gives the per-file provenance procedure; the observability pipeline is where it is collected.
 
 ### Procedure: run it like production
 
@@ -286,7 +270,6 @@ Provenance deserves particular attention. No court has ruled on the copyright st
 ## Sources
 
 - Software Engineering Daily #1980, Steve Yegge, transcript, 24 Nov 2026. https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt
-- Steve Yegge, Gas Town page. https://yegge.ai/gastown
 - Simon Willison, quoting Steve Yegge, 4 Aug 2026. https://simonwillison.net/2026/Aug/4/
 - David Senra, "Tobi Lütke (2)", transcript, 22 Nov 2026. https://www.davidsenra.com/episode/tobi-lutke-2
 - The Knowledge Project, Tobi Lütke, transcript, Sep 2026. https://fs.blog/knowledge-project-podcast/tobi-lutke-3/
@@ -295,20 +278,12 @@ Provenance deserves particular attention. No court has ruled on the copyright st
 - Shopify Engineering, "Under the River", 28 May 2026. https://shopify.engineering/under-the-river
 - Digital Commerce 360, Shopify AI memo, 8 Apr 2025. https://www.digitalcommerce360.com/2025/04/08/internal-memo-shopify-ceo-declares-ai-non-optional/
 - Fortune, Shopify memo coverage, 8 Apr 2025. https://fortune.com/2025/04/08/shopify-ceo-ai-automation-no-new-hires-tech-jobs/
-- Bun blog, Zig→Rust port write-up, 2026. https://bun.com/blog/bun-in-rust
 - Anthropic Engineering, C-compiler build with parallel agents, 5 Feb 2026. https://www.anthropic.com/engineering/building-c-compiler
 - Anthropic, article on agentic coding straining CI and scaling test impact analysis, Sep 2026. https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
-- Anthropic, randomised trial on AI assistance and coding skill formation, Jan 2026. https://www.anthropic.com/research/AI-assistance-coding-skills
 - Cursor blog, scaling long-running agents, 14 Jan 2026. https://cursor.com/blog/scaling-agents
 - GitHub Blog, Copilot runtime TypeScript→Rust migration write-up, Sep 2026. https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
 - Re-test of LLM-based C→Rust translators, arXiv 2611.23839. https://arxiv.org/abs/2611.23839
 - Specification hacking thesis, arXiv 2605.30914. https://arxiv.org/abs/2605.30914
 - Kiro blog, harness properties in Lean, 2 Nov 2026. https://kiro.dev/blog/harness-properties-in-lean/
-- Faros AI, acceleration whiplash takeaways, Apr 2026. https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways
 - Faros AI, speed trap takeaways, Sep 2026. https://www.faros.ai/blog/ai-speed-trap-takeaways
-- DORA 2025, State of AI-assisted Software Development. https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf
-- Council on Foreign Relations, Dario Amodei transcript, 10 Mar 2025. https://www.cfr.org/event/ceo-speaker-series-dario-amodei-anthropic
-- Ryan Greenblatt, LessWrong, Oct 2025. https://www.lesswrong.com/posts/prSnGGAgfWtZexYLp/is-90-of-code-at-anthropic-being-written-by-ais
-- The Register, Microsoft C/C++ goal, 24 Dec 2025. https://www.theregister.com/2025/12/24/microsoft_rust_codebase_migration
 - GPU→TPU migration study, arXiv 2610.34422. https://arxiv.org/abs/2610.34422
-- FSFE, on copyright of LLM output, 25 Aug 2026. https://fsfe.org/news/2026/news-20260825-01.html

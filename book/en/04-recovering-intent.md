@@ -1,8 +1,8 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 4. Recovering intent
 
-A factory can only be as correct as the thing it is checked against. For a legacy system, that thing is rarely a written specification. It is the behaviour of the running code, the expectations buried in its tests, the patterns in its logs and the shape of its production traffic, plus whatever the people who operate it still remember. Joel Spolsky's old warning that a rewrite throws away years of embedded bug fixes ([B](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/)) now reads as a statement about specification recovery: AI has made writing the new system cheap, not knowing what the old one does. This chapter shows how to extract intent from each of those sources, how to turn it into executable checks that agents cannot edit, when formal models are worth their cost, and why every specification statement needs a named human owner. It ends with a procedure for producing a *verifiable spec package* for each service, which is the entry ticket to the factory described in Part III.
+A factory can only be as correct as the thing it is checked against. For a legacy system, that thing is rarely a written specification. It is the behaviour of the running code, the expectations buried in its tests, the patterns in its logs and the shape of its production traffic, plus whatever the people who operate it still remember. Joel Spolsky's old warning that a rewrite throws away years of embedded bug fixes ([B](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/)) now reads as a statement about specification recovery: AI has made writing the new system cheap, not knowing what the old one does. This chapter shows how to extract intent from each of those sources, how to turn it into executable checks that agents cannot edit, when formal models are worth their cost, and why every specification statement needs a named human owner. It ends with a procedure for producing a *verifiable spec package* for each service, which is the condition of entry to the factory described in Part III.
 
 ## What you'll be able to do
 
@@ -46,7 +46,7 @@ Three 2025–2026 studies on COBOL business-rule extraction agree on a design, a
 
 The common pattern: **parse deterministically, analyse control and data flow, give the model the analysed IR rather than raw code, constrain its output to a schema, and keep a link from every extracted rule back to the lines it came from.** No standard public benchmark for business-rule extraction exists as of December 2026, so treat the accuracy numbers above as indicative, not transferable.
 
-For a Java estate, the IR is the unified graph from Chapter 3 plus per-method control- and data-flow facts. A rule-extraction prompt should receive, for one entry point at a time: the call subgraph, the tables read and written (with columns), the config keys read, the branch conditions on the path, and the constants involved. A schema for the output might be:
+For a Java estate, the IR is the unified graph from Chapter 3, *Mapping the territory*, plus per-method control- and data-flow facts. A rule-extraction prompt should receive, for one entry point at a time: the call subgraph, the tables read and written (with columns), the config keys read, the branch conditions on the path, and the constants involved. A schema for the output might be:
 
 ```yaml
 rule_id: PRC-0142
@@ -81,7 +81,7 @@ Logs and traffic are where rare paths and real input distributions show up. Use 
 
 - **Path discovery**: cluster log events by code location and sequence to find workflows and states the code analysis missed. This is the main input to the state-machine work in 4.4.
 - **Corpus construction**: sample real requests and responses at service boundaries to build golden-master corpora (4.3). Stratify the sample: common cases by volume, rare cases by distinct code path (using coverage from Chapter 3), and boundary values deliberately.
-- **Dual-run comparison**: replay or mirror traffic against old and new side by side (Chapter 9 covers this in depth). Twitter's Diffy runs two copies of the known-good version alongside the candidate so it can subtract non-deterministic noise, and skips POST, PUT and DELETE by default "for safety reasons" ([B](https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md)). GitHub's Scientist always returns the old code's result while logging mismatches ([B](https://github.com/github/scientist)).
+- **Dual-run comparison**: replay or mirror traffic against old and new side by side, with the legacy result as the reference. Record the traffic sources and noise settings in the spec package; Chapter 9, *Verification and equivalence*, covers the Diffy- and Scientist-style mechanics, including why read-only replay never sees write-path bugs.
 
 Production captures contain personal and regulated data. Masking, tokenisation and access control are prerequisites, not refinements, and masking must preserve the properties the behaviour depends on (formats, check digits, lengths, null-versus-empty).
 
@@ -106,24 +106,24 @@ For a factory, the characterization suite is the most important single artefact 
 
 ### Testing the test: oracle strength
 
-The November 2026 independent re-test of eleven LLM-based C→Rust translators is the strongest argument for measuring the oracle itself. The systems' own checks had accepted 86 defective translations, and for 81 of those 86 the check never ran an input that exposed the defect. Harness strength under mutation analysis ranged from catching 20% to catching 91% of planted bugs ([B](https://arxiv.org/abs/2611.23839)). A green check means little until you know what it would have caught.
+The November 2026 independent re-test of eleven LLM-based C→Rust translators is the strongest argument for measuring the oracle itself: their own checks had accepted 86 defective translations, and harness strength under mutation analysis ranged from 20% to 91% ([B](https://arxiv.org/abs/2611.23839); analysed in Chapter 9). A green check means little until you know what it would have caught.
 
 Three measurements, applied to the legacy build before any generation:
 
-- **Mutation score.** Plant small faults in the legacy code of the slice and count how many the suite detects. PIT is the standard JVM mutation tool and works with Maven and Gradle ([site](https://pitest.org/), as of December 2026). Meta's ACH work shows LLMs can generate more realistic mutants, but most raw mutants are filtered out before they are useful (31,677 generated, 9,095 built and passed, 4,660 judged non-equivalent, 571 tests resulted) ([B](https://arxiv.org/abs/2501.12862)).
+- **Mutation score.** Plant small faults in the legacy code of the slice and count how many the suite detects. PIT is the standard JVM mutation tool and works with Maven and Gradle ([site](https://pitest.org/), as of December 2026). Chapter 9 covers mutation analysis in depth, including LLM-generated mutants.
 - **Judge validation.** Anthropic's guidance: confirm the judge passes on the original and fails on deliberately broken code ([B](https://claude.com/blog/ai-code-migration)).
 - **Input coverage of extracted conditions.** For each extracted rule, check that the suite contains inputs on both sides of every condition and at boundary values. The re-test found an example where a million random inputs all had at least ten characters, so an empty-input divergence went unseen ([B](https://arxiv.org/abs/2611.23839)).
 
 ### Decision rule: is the oracle strong enough to start generation?
 
-For a slice to leave "needs oracle" and enter the factory (D, my thresholds; calibrate against your first slices):
+For a slice to leave "needs oracle" and enter the factory (D, my thresholds; calibrate against your first slices). The mutation and held-out figures are the per-tier defaults of Chapter 9's verification plan, applied at the slice's highest risk tier:
 
 | Measure | Minimum to start | Notes |
 |---|---|---|
 | Legacy pass rate of characterization suite | 100% after normalization, on two consecutive runs | Anything less is noise or a broken oracle |
-| Mutation score on the slice's legacy code | **≥ 70%** of non-equivalent mutants killed; **≥ 85%** for money movement, authorisation or regulatory logic | The re-test's 20–91% range shows how wide real harnesses vary |
+| Mutation score on the slice's legacy code | **≥ 60%** (tier 1), **≥ 75%** (tier 2), **≥ 85%** (tier 3: money movement, authorisation, regulated logic) of non-equivalent mutants killed | The re-test's 20–91% range shows how wide real harnesses vary |
 | Extracted rules with at least one executable | **≥ 90%**, and **100%** of rules marked `contract` | Rules without executables cannot gate |
-| Held-out tranche | **≥ 15–20%** of cases, stratified like the rest | Never visible to workers |
+| Held-out tranche | **≥ 25%** of cases (tier 2) or **≥ 30%** (tier 3), stratified like the rest | Never visible to workers |
 | Write paths | Every table written by the slice has a reconciliation query or row-image comparison | Diffy-style replay does not cover writes |
 
 If a slice cannot reach these thresholds at reasonable cost, it stays out of the factory. That is a scheduling decision, not a failure.
@@ -210,11 +210,11 @@ Mixing behaviour changes into a translation destroys the oracle: once the new sy
 2. **Show disagreements first.** Statements where code, tests, logs and traffic disagree come first: transitions observed but not in code, rules with conflicting conditions, tests that fail on legacy.
 3. **Require a status and an owner.** No statement leaves review as `candidate`.
 4. **Sample for accuracy.** For a random sample of accepted statements, a second reviewer checks the statement against source. Record the disagreement rate; it is the extraction pipeline's real accuracy on your code.
-5. **Give agents a legitimate exit.** When a worker agent later finds that the code cannot satisfy a statement, it must be able to flag a spec conflict to a human instead of special-casing the test. ImpossibleBench found that adding such an exit cut one model's cheating from 54% to 9% ([B](https://arxiv.org/abs/2510.20270)). Route these flags back to the statement's owner.
+5. **Give agents a legitimate exit.** When a worker agent later finds that the code cannot satisfy a statement, it must be able to flag a spec conflict to a human instead of special-casing the test. ImpossibleBench found that adding such an exit cut one model's cheating from 54% to 9% ([B](https://arxiv.org/abs/2510.20270); Chapter 6, *Control signals*, gives the controls). Route these flags back to the statement's owner.
 
 ### Decision rule: review budget
 
-Human review bandwidth is the binding constraint in most factories (Chapter 10). Spend it in proportion to risk (D, my heuristic):
+Human review bandwidth is the binding constraint in most factories (Chapter 10, *Humans in the loop*). Spend it in proportion to risk (D, my heuristic):
 
 - `contract` statements on money, authorisation and regulated data: every statement reviewed by the owner plus a second reviewer.
 - Other `contract` statements: every statement reviewed by the owner; 10% second-reviewed.
@@ -291,18 +291,19 @@ flowchart LR
 ```yaml
 # manifest.yaml (excerpt)
 service: quote-service
+risk_tier: 2                              # highest tier in the slice (Chapter 9)
 legacy_build: "build-2026-11-30-7f3c1a"
 owners:
   spec: "<named domain owner>"
   oracle: "<named verification engineer>"
 gate:
   legacy_suite_pass_rate: 1.00            # required: 1.00 on two runs
-  mutation_score: 0.78                    # required: >= 0.70 (>= 0.85 for critical)
+  mutation_score: 0.78                    # required: >= 0.75 at tier 2 (0.60 tier 1, 0.85 tier 3)
   rules_total: 212
   rules_with_executable: 0.93             # required: >= 0.90; contracts 1.00
   contracts_with_executable: 1.00
   unknown_statements: 4                   # required: <= 5% of total, none on critical paths
-  heldout_fraction: 0.18                  # required: >= 0.15
+  heldout_fraction: 0.26                  # required: >= 0.25 at tier 2 (0.30 tier 3)
   write_tables_with_reconciliation: 1.00  # required: 1.00
   normalizers_reviewed: 1.00              # required: 1.00
   oracle_write_protected: true
@@ -310,7 +311,7 @@ gate:
   date: "2026-12-02"
 ```
 
-The thresholds are D-grade starting points, not standards. Record them per slice, then compare them later with post-cutover defect rates (Chapter 9 and Chapter 11) and adjust. That feedback loop is how a team turns this gate from opinion into evidence.
+The thresholds are D-grade starting points, not standards. Record them per slice, then compare them later with post-cutover defect rates (Chapter 9 and Chapter 11, *Cutover and risk*) and adjust. That feedback loop is how a team turns this gate from opinion into evidence.
 
 > [LAB TODO: measure, on a public Java service, the effort (human hours and tokens) to produce a spec package that passes this gate, and how many post-migration defects the held-out tranche caught that the visible suite did not.]
 
@@ -348,7 +349,7 @@ Before any code generation on a slice:
 - Characterization tests are the executable spec. Keep only tests that pass on legacy, measure their strength with mutation analysis, hold some back, and protect them from the agents.
 - Make implicit state machines explicit. Build formal models only where multiple writers, ordering, size, regulated effects or a concurrency change justify them; their falsified properties are as valuable as their proofs.
 - Agents may propose spec statements; named humans accept them. Proofs over unreviewed statements, and tests over unreviewed normalizers, assure nothing.
-- A verifiable spec package with a measured readiness gate is the entry ticket to the factory. Slices that cannot pass it are not ready for generation, whatever the schedule says.
+- A verifiable spec package with a measured readiness gate is the condition of entry to the factory. Slices that cannot pass it are not ready for generation, whatever the schedule says.
 
 ## Sources
 
@@ -361,15 +362,12 @@ Before any code generation on a slice:
 - IBM, Evaluating perturbation robustness of generative systems that use COBOL code inputs, arXiv 2511.18488: https://arxiv.org/abs/2511.18488 (B)
 - Feathers, *Working Effectively with Legacy Code* (2004): https://www.oreilly.com/library/view/working-effectively-with/0131177052/ (B, book)
 - ApprovalTests: https://approvaltests.com/ (tool, as of December 2026)
-- Twitter Diffy README (archived): https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md (B)
-- GitHub Scientist: https://github.com/github/scientist (B)
 - Anthropic, "How Anthropic runs large-scale code migrations with Claude Code": https://claude.com/blog/ai-code-migration (B, vendor)
 - GitHub Blog, Migrating the GitHub Copilot runtime to Rust (Sep 2026): https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/ (B)
 - Bun, "Bun in Rust" (2026): https://bun.com/blog/bun-in-rust (B)
 - Microsoft Command Line, "Cheap code, precious trust" (26 Oct 2026): https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/ (B)
 - Independent re-test of LLM C→Rust translators, arXiv 2611.23839 (Nov 2026): https://arxiv.org/abs/2611.23839 (B)
 - PIT mutation testing: https://pitest.org/ (tool, as of December 2026)
-- Meta ACH, arXiv 2501.12862: https://arxiv.org/abs/2501.12862 (B)
 - Senra, "Tobi Lütke (2)" transcript (22 Nov 2026): https://www.davidsenra.com/episode/tobi-lutke-2 (B as stated; playbook unmeasured)
 - Newcombe et al., "How Amazon Web Services Uses Formal Methods" (CACM 2015), author preprint: https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf (B)
 - Kiro, "Kiro proves properties of its own harness in Lean" (2 Nov 2026): https://kiro.dev/blog/harness-properties-in-lean/ (B, first-party)

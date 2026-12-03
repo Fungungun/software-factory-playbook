@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 12. The economics
 
@@ -41,15 +41,15 @@ The diagram answers one question: where does money turn into value? Only at the 
 
 The five spend categories behave differently.
 
-**Tokens.** Agent fleets mostly pay to re-read. The C-compiler run used about 2B input tokens against 140M output, roughly 14:1 ([Anthropic, Feb 2026](https://www.anthropic.com/engineering/building-c-compiler); B). Bun's port used 5.9B uncached input tokens, 72B cached reads and 690M output tokens ([bun.com](https://bun.com/blog/bun-in-rust); B). GitHub's Copilot runtime port reports a 96.22% prompt-cache hit rate ([GitHub Blog](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/); B). The practical result is that cache hit rate and context hygiene move the bill more than output price does (D, inference from these three runs). Coordination is a multiplier: Anthropic measured single agents at about 4× the tokens of chat and multi-agent systems at about 15× ([Anthropic, Jun 2025](https://www.anthropic.com/engineering/multi-agent-research-system); B). Claude Code's documentation says agent teams use "approximately 7x more tokens than standard sessions when teammates run in plan mode" ([Claude Code docs, as of December 2026](https://code.claude.com/docs/en/costs); B).
+**Tokens.** Chapter 7 (*Coordination economics*) analyses the token bill; this chapter reuses its numbers. In short: agent fleets mostly pay to re-read (about 14:1 input to output in the C-compiler run, with 92–96% of input served from cache in the large ports), so cache hit rate and context hygiene move the bill more than output price; and coordination multiplies it (about 15× chat for multi-agent systems, about 7× a standard session for agent teams in plan mode).
 
 **Compute for agents.** Agents need somewhere to run builds and tests. Shopify found that "just three or four [agentic] workflows were enough to max out a laptop" and moved to per-session remote Mac and Linux environments ([Shopify Engineering, Oct 2026](https://shopify.engineering/remote-dev); B). For a JVM estate, each concurrent worker needs a JDK, a warm dependency cache and enough memory to run the build. That is a per-agent infrastructure cost that scales with concurrency, not with lines.
 
-**Build and CI.** This is the line item most budgets miss. Anthropic reports "Our CI job volume increased 25x over 6 months" and advises "assume your architecture will be at a 25x load within two quarters" ([Anthropic CI article, Sep 2026](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic); B). Shopify: "CI had to scale by an order of magnitude, almost overnight" ([Shopify Engineering, May 2026](https://shopify.engineering/under-the-river); B). The levers in Chapter 8 (relocatable build caches, predictive test selection, speculative merge queues) are cost levers as well as speed levers. Meta's predictive test selection halved testing infrastructure cost while still catching over 99.9% of faulty changes ([arXiv 1810.05286](https://arxiv.org/abs/1810.05286); B).
+**Build and CI.** This is the line item most budgets miss. Anthropic reports "Our CI job volume increased 25x over 6 months" and advises "assume your architecture will be at a 25x load within two quarters" ([Anthropic CI article, Sep 2026](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic); B). Shopify: "CI had to scale by an order of magnitude, almost overnight" ([Shopify Engineering, May 2026](https://shopify.engineering/under-the-river); B). The levers in Chapter 8 (*The infrastructure bottleneck*), such as relocatable build caches, predictive test selection and speculative merge queues, are cost levers as well as speed levers. Meta's predictive test selection halved testing infrastructure cost while still catching over 99.9% of faulty changes ([arXiv 1810.05286](https://arxiv.org/abs/1810.05286); B).
 
-**Verification.** Building the oracle is a capital cost: characterization suites, dual-run harnesses, data reconciliation, mutation analysis and a held-out test tranche (Chapter 9). Running it is an operating cost: shadow environments, replay traffic, reconciliation jobs. No public case prices either. The public ports had the oracle already. Bun had a language-independent suite with about a million assertions, and GitHub had 174,675 lines of end-to-end tests "protected from the agent". This is the largest hidden subsidy in the public numbers.
+**Verification.** Building the oracle is a capital cost: characterization suites, dual-run harnesses, data reconciliation, mutation analysis and a held-out test tranche (Chapter 9, *Verification and equivalence*). Running it is an operating cost: shadow environments, replay traffic, reconciliation jobs. No public case prices either. The public ports had the oracle already. Bun had a language-independent suite with about a million assertions, and GitHub had 174,675 lines of end-to-end tests "protected from the agent". This is the largest hidden subsidy in the public numbers.
 
-**Human time.** Review, specification decisions, the factory team itself, and incident handling after cutover. Faros telemetry shows review time rising faster than throughput: +98% PRs merged against +91% review time in 2025, and median time in review up 441.5% by April 2026 ([Faros 2025](https://www.faros.ai/blog/ai-productivity-paradox-report-2025); [Faros Apr 2026](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways); B, vendor telemetry). The human cost does not disappear. It moves downstream into review and verification.
+**Human time.** Review, specification decisions, the factory team itself, and incident handling after cutover. Faros telemetry shows review time rising almost in step with throughput in 2025 (+98% PRs merged, +91% review time) and then far outrunning it (median time in review up 441.5% by April 2026) ([Faros 2025](https://www.faros.ai/blog/ai-productivity-paradox-report-2025); [Faros Apr 2026](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways); B, vendor telemetry). The human cost does not disappear. It moves downstream into review and verification (Chapter 10, *Humans in the loop*).
 
 Add a sixth line that is not a spend category but must be in the budget: **stabilisation**. Bun reports 19 known regressions and GitHub "dozens", all fixed. No public case reports post-release defect or incident data 6–12 months out. Until such data exists, a stabilisation reserve is a guess, and the estimate should say so.
 
@@ -65,24 +65,15 @@ The table lists every public cost figure that is precise enough to use, with wha
 | Syzygy (late 2024 models) | ~$2,500 of LLM cost | ~3,000 lines of C (Zopfli) to safe Rust in ~15 hours | LLM cost | Research engineering; output ran up to 3.67× slower | B ([arXiv 2412.14234](https://arxiv.org/abs/2412.14234)) |
 | Claude Code enterprise average (as of December 2026) | ~$13 per developer per active day; $150–250 per developer per month; under $30 per active day for 90% of users | Day-to-day assisted development | Tokens | Not a migration figure; not a factory figure | B ([Claude Code docs](https://code.claude.com/docs/en/costs)) |
 
-Dividing cost by lines gives a rough token rate per line (D, computed here):
-
-| Run | Approximate token cost per line |
-|---|---|
-| GitHub Copilot runtime | ~$0.14 per line of Rust produced |
-| C compiler | ~$0.20 per line produced |
-| Bun | ~$0.31 per source line ported |
-| Syzygy (older models) | ~$0.83 per source line |
-
-Three cautions apply before you reuse these rates.
+Dividing cost by lines gives the per-line token rates derived in Chapter 7: about $0.14 per line of Rust produced (GitHub), $0.20 per line produced (C compiler), $0.31 per source line ported (Bun) and $0.83 per source line for Syzygy's older models (D, computed from B sources). Three cautions apply before you reuse these rates in a business case.
 
 First, **they are not comparable units**. Bun's denominator is source lines, GitHub's and the compiler's are output lines. The spread across runs is a factor of two even before you change models or domains.
 
 Second, **they come from best-case conditions**. Each run had a strong, pre-existing oracle and a team that knew the code. Benchmarks show a steep size penalty when that is not true: RepoMod-Bench pass rates fall from 91.3% on projects under 10K lines to 15.3% above 50K lines ([arXiv 2602.22518](https://arxiv.org/abs/2602.22518); B). Lower first-pass success means more rework loops, and every loop is paid for in tokens, CI and review.
 
-Third, **prices move fast in both directions**. Epoch AI found the price of a fixed capability level fell at a median of 50× per year, range 9–900×, across six benchmarks ([Epoch AI](https://epoch.ai/data-insights/llm-inference-price-trends); B). But frontier models used for the hardest work are not fixed-capability, and Yegge argues "inference costs are not dropping the way that they should" ([SED1980 transcript, Nov 2026](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt); B quote, D forecast). Also note that Claude Code's documented daily average was reportedly $6 before mid-April 2026 and $13 after (C, earlier version not retrieved). Usage patterns grow into whatever price falls make room for.
+Third, **prices move in both directions**. Fixed-capability prices fall at a median of 50× a year ([Epoch AI](https://epoch.ai/data-insights/llm-inference-price-trends); B), but factories run frontier models (Chapter 7). Claude Code's documented daily average was reportedly $6 before mid-April 2026 and $13 after (C, earlier version not retrieved): usage grows into whatever price falls make room for.
 
-Some figures look like cost data but are not. Yegge's "my actual API credit usage is like 1.5 million a year" is list-price-equivalent usage. The same interview gives about $5,000 a month of actual spend across 21 subscriptions (SED1980; B quote, D as benchmark). Lütke's "$2,000 of tokens" attaches to a hypothetical rewrite of a database layer, not to any completed project ([Senra transcript, Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2); B quote, D as cost). Do not put either in a business case.
+Some figures look like cost data but are not. Yegge's "my actual API credit usage is like 1.5 million a year" is list-price-equivalent usage; the same interview gives about $5,000 a month of actual spend across 21 subscriptions ([SED1980 transcript, Nov 2026](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt); B quote, D as benchmark). Lütke's "$2,000 of tokens" attaches to a hypothetical rewrite of a database layer, not to any completed project ([Senra transcript, Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2); B quote, D as cost). Do not put either in a business case.
 
 > [LAB TODO: measure token cost per verified change on a public multi-module Java project (for example a JDK 8→17 upgrade plus a framework major-version upgrade), recording input, cached and output tokens separately, cache hit rate, CI minutes and reviewer minutes per merged PR. Publish under `lab/` so the per-line rates above can be replaced with a JVM-specific Grade A figure.]
 
@@ -100,7 +91,7 @@ Some figures look like cost data but are not. Yegge's "my actual API credit usag
 
 A counterfactual baseline ("this would have taken a year by hand") is the number that decides whether a saving looks like 2× or 50×, and it is also the number nobody checks. Bun's "3 engineers… about a year" and GitHub's "a team… a year or two" are honest author guesses, clearly labelled as such. They are still guesses.
 
-There is direct evidence that people misjudge AI's effect on their own speed. In METR's 2025 randomised trial, 16 experienced developers on large repositories were 19% slower with AI while believing they were 20% faster ([METR, Jul 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/); B). A savings figure built on engineers' recollection of how long the manual way would have taken inherits that bias. METR's 2026 follow-up calls its own data "very weak evidence" because developers withheld tasks they would not do without AI ([METR, Feb 2026](https://metr.org/blog/2026-02-24-uplift-update/); B). Even careful trials are hard to run now, which is why the method below uses pipeline telemetry rather than surveys.
+People also misjudge AI's effect on their own speed: in METR's 2025 randomised trial, experienced developers were 19% slower with AI while believing they were 20% faster ([METR, Jul 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/); B; discussed in Chapter 10, *Humans in the loop*). A savings figure built on engineers' recollection of how long the manual way would have taken inherits that bias, which is why the method below uses logged effort rather than surveys.
 
 **Decision rule.** Classify every savings figure before it enters a business case:
 
@@ -125,9 +116,7 @@ There is direct evidence that people misjudge AI's effect on their own speed. In
 
 ## 12.4 Cost per verified change
 
-KB-0001 asked whether there is a public benchmark for "tokens per merged change". As of December 2026 there is none. The closest public data are the four runs in Section 12.2 and SWE-bench Pro V2's tokens per solved task, where one model used 1.3M tokens in one scaffold and 2.6M in another ([arXiv 2610.24206](https://arxiv.org/abs/2610.24206); B). That 2× spread from scaffold choice alone is a reason to track the metric yourself.
-
-Define it so that it cannot be gamed by volume:
+Chapter 7 defines the factory's cost metric, **tokens per verified change**, and notes that no public benchmark for it exists as of December 2026. For a business case you need its all-in companion, priced in money and including every spend category. Define it so that it cannot be gamed by volume:
 
 ```
 cost per verified change =
@@ -139,12 +128,12 @@ cost per verified change =
 
 The denominator matters more than the numerator. Count only changes that passed the oracle; count reverted changes as cost with no output. Do not count lines. Lines reward verbosity, and Lütke's warning applies: "The failure case now of lazy work is not lack of output, it's actually over output" ([fs.blog transcript, Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/); B).
 
-Track three companion ratios alongside it:
+Track four companion metrics alongside it:
 
 | Metric | Why | Warning sign |
 |---|---|---|
 | Tokens per verified change | Captures rework loops and coordination overhead | Rising while first-pass gate rate is flat: agents are looping |
-| Gate pass rate on first attempt | Measures oracle–generator fit | Falling with model upgrades: harness regression (Chapter 14) |
+| Gate pass rate on first attempt | Measures oracle–generator fit | Falling with model upgrades: harness regression (Chapter 14, *When the harness dissolves into the model*) |
 | Reviewer minutes per verified change | Measures where human cost moved | Falling sharply while revert rate rises: rubber-stamping |
 | Revert rate within 30 days | Quality check on the denominator | Above your pre-factory baseline |
 
@@ -185,10 +174,10 @@ The plan follows the sequence from the literature review: same-language re-platf
 | A | Oracle build (characterization, dual-run harness, reconciliation, mutation analysis, held-out tranche) | E2 × engineer-weeks per service × $4,000; 0.5–2.0 weeks per service with agent assistance | $600,000 | $2,400,000 | Effort per service is an assumption; no public case prices an oracle build |
 | B1 | Generation tokens | Lines touched × public rate ($0.14–0.31) × legacy multiplier (1.5–3.0) | $252,000 (1.2M × $0.21) | $1,767,000 (1.9M × $0.93) | Rates: Section 12.2 (B). Multiplier for weaker oracles and size penalty: assumption, informed by RepoMod-Bench (B) |
 | B2 | Non-generation tokens (analysis, spec extraction, adversarial review, judges) | B1 × 50–100% | $126,000 | $1,767,000 | Assumption; Bun used at least two reviewers per implementer (B) |
-| C1 | Incremental CI and build | Current CI spend × (load multiplier − 1) × E3; current spend $20,000/month; multiplier 3–10× sustained | $720,000 | $3,240,000 | Current spend: assumption. Multiplier: Anthropic peaked at 25× (B); caching and test selection assumed to hold the sustained level lower |
+| C1 | Incremental CI and build | Current CI spend × (load multiplier − 1) × E3; current spend $20,000/month; multiplier 3–10× sustained | $720,000 | $3,240,000 | Current spend: assumption. Multiplier: Anthropic saw 25× in six months (B); caching and test selection assumed to hold the sustained level lower |
 | D1 | Human review | PRs × hours per PR × $100; PRs = lines touched ÷ 300–600 lines per PR; 1–3 hours per PR | $200,000 (2,000 PRs × 1 h) | $1,900,000 (6,333 PRs × 3 h) | PR size and review time: assumptions; measure in pilot |
 | E | Verification run cost (shadow environments, replay, reconciliation) | Production infra cost × shadow fraction × months; $100,000/month × 20–50% × 6–12 months | $120,000 | $600,000 | Assumption |
-| F | Factory team (architect, verification engineers, control-plane owners, spec owners) | 6–10 FTE × 1.5 years × $200,000 | $1,800,000 | $3,000,000 | Assumption; roles from Chapter 13 |
+| F | Factory team (architect, verification engineers, control-plane owners, spec owners) | 6–10 FTE × 1.5 years × $200,000 | $1,800,000 | $3,000,000 | Assumption; roles from Chapter 13 (*Organizing the team*) |
 | | **Subtotal** | | **$3,818,000** | **$14,674,000** | |
 | G | Stabilisation reserve | Subtotal × 10–20% | $382,000 | $2,935,000 | Assumption; no public post-release defect data exists |
 | | **Total** | | **≈ $4.2M** | **≈ $17.6M** | |
@@ -226,7 +215,7 @@ Proceed with a wave when all four conditions hold (thresholds are my proposals, 
 | Condition | Threshold | Why |
 |---|---|---|
 | Measured per-unit multiplier from the pilot | ≥ 3× all-in cost advantage over the measured manual baseline | Leaves room for the size penalty and stabilisation surprises |
-| Oracle strength | Characterization suite passes on legacy and catches ≥ 80% of planted mutants in the slice | The November 2026 re-test found harness strength ranging from 20% to 91% of planted bugs caught ([arXiv 2611.23839](https://arxiv.org/abs/2611.23839); B) |
+| Oracle strength | Characterization suite passes on legacy and meets Chapter 9's mutation floor for the slice's tier (60%, 75% or 85%) | The November 2026 re-test found harness strength ranging from 20% to 91% of planted bugs caught ([arXiv 2611.23839](https://arxiv.org/abs/2611.23839); B) |
 | Review capacity | Projected review hours per week ≤ 70% of committed reviewer hours | Leaves headroom; above that, queues grow non-linearly |
 | CI headroom | Median queue time under 10 minutes at projected agent concurrency, tested by load test | Agents multiply CI load before they multiply output |
 
@@ -267,7 +256,6 @@ The public record and the template suggest a simple pattern (D, inference):
 ## Sources
 
 - Anthropic Engineering, C-compiler build with parallel agents, 5 Feb 2026. https://www.anthropic.com/engineering/building-c-compiler
-- Anthropic, "How we built our multi-agent research system", 13 Jun 2025. https://www.anthropic.com/engineering/multi-agent-research-system
 - Anthropic, article on agentic coding straining CI and scaling test impact analysis, Sep 2026. https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
 - Bun blog, Zig→Rust port write-up, 2026. https://bun.com/blog/bun-in-rust
 - GitHub Blog, Copilot runtime TypeScript→Rust migration write-up, Sep 2026. https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
@@ -289,6 +277,4 @@ The public record and the template suggest a simple pattern (D, inference):
 - Google, report on 39 LLM-assisted migrations, arXiv 2504.09691. https://arxiv.org/html/2504.09691v1
 - Brex Journal, "Agent automations for big migrations", 22 Jul 2026. https://www.brex.com/journal/agent-automations-for-big-migrations
 - METR, randomised trial of early-2025 AI on experienced open-source developers, Jul 2025. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
-- METR, uplift study update, 24 Feb 2026. https://metr.org/blog/2026-02-24-uplift-update/
-- SWE-Bench Pro V2, arXiv 2610.24206. https://arxiv.org/abs/2610.24206
 - Re-test of LLM-based C→Rust translators, arXiv 2611.23839. https://arxiv.org/abs/2611.23839

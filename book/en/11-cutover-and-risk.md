@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 11. Cutover and risk
 
@@ -22,7 +22,7 @@ Before agents, writing the replacement for a capability took months, and cutover
 
 Two consequences follow (D, our synthesis).
 
-1. **Decouple the factory from the cutover.** The factory's output is a slice that has passed the oracle. Whether production traffic moves to it is decided by a separate cutover pipeline with its own gates and its own human sign-off (Chapter 10). Never let a factory's merge also be a release.
+1. **Decouple the factory from the cutover.** The factory's output is a slice that has passed the oracle. Whether production traffic moves to it is decided by a separate cutover pipeline with its own gates and its own human sign-off (Chapter 10, *Humans in the loop*). Never let a factory's merge also be a release.
 2. **Limit slices in cutover, not slices in production.** The constraint is how many slices are simultaneously in shadow or ramp, because each needs monitoring, divergence triage and on-call attention. A factory that produces ten slices a week into a cutover pipeline that can absorb two will build up inventory, and that inventory rots as the legacy system keeps changing.
 
 GitHub's Copilot runtime port is the clearest public example of the pattern at PR granularity. Agents wrote most of 832,378 lines of production Rust over about 14.5 weeks. The port landed in 128 PRs that "shipped incrementally rather than waiting for a single cutover", while main shipped 135 releases (100 pre-release, 35 stable) and hundreds of other PRs a week kept landing ([B, GitHub Blog, Sep 2026](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)). There was no code freeze and no big-bang switch.
@@ -33,20 +33,13 @@ OpenAI's Habitat storage service (Python→Rust, Q2 2026, two engineers with Cod
 
 ### The evidence on ordering
 
-The public record splits cleanly into two kinds of migration.
+The public record splits cleanly into two kinds of migration; Chapter 2 (*The field so far*) holds the case details.
 
-**Same-language re-platforming and upgrades** have the broadest and most repeated evidence:
+**Same-language re-platforming and upgrades** have the broadest and most repeated evidence: Google's monorepo migrations ([B, arXiv 2501.06972](https://arxiv.org/abs/2501.06972)), Brex's Micronaut 3→4 upgrade of 180 services at 32× per capita against a real prior baseline ([B, Brex, Jul 2026](https://www.brex.com/journal/agent-automations-for-big-migrations)), Navan's Spring Boot migration ([B vendor, Cursor/Navan](https://cursor.com/blog/navan)), Amazon's Java 8/11→17 upgrades, which published no defect or rollback data ([B, AWS](https://aws.amazon.com/blogs/devops/amazon-q-developer-just-reached-a-260-million-dollar-milestone/)), and Meta's rule-based, not LLM-based, Java→Kotlin conversion ([B, Engineering at Meta, Dec 2024](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/)).
 
-- Google's monorepo migrations: 80% of code modifications in landed changes fully AI-authored in one migration; 87% of AI code committed unchanged in JUnit3→4; 39 migrations with 74.45% of 595 changes LLM-generated ([B, arXiv 2501.06972](https://arxiv.org/abs/2501.06972); [B, arXiv 2504.09691](https://arxiv.org/html/2504.09691v1)).
-- Brex upgraded 180 of 500+ microservices from Micronaut 3 to 4 with one engineer in a month, against three engineers for a quarter for 50 services a year earlier, combining deterministic scripts with LLM reasoning ([B, Brex, Jul 2026](https://www.brex.com/journal/agent-automations-for-big-migrations)).
-- Navan migrated Spring Boot across 8 applications and 15 libraries in about a week ([B vendor, Cursor/Navan](https://cursor.com/blog/navan)).
-- Amazon moved "tens of thousands" of applications from Java 8/11 to 17 ([B, AWS](https://aws.amazon.com/blogs/devops/amazon-q-developer-just-reached-a-260-million-dollar-milestone/)), though it published no defect or rollback data.
-- Microsoft moved "the entire Windows codebase" to the Clang/LLVM toolchain, a build migration rather than a language one ([B, Microsoft Command Line, Oct 2026](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)).
-- Meta's Java→Kotlin conversion of "tens of millions of lines" was rule-based, not LLM-based ([B, Engineering at Meta, Dec 2024](https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/)), a reminder that closely related languages can be carried by a deterministic layer.
+**Cross-language rewrites** that succeeded all had a strong, pre-existing behavioural oracle: Bun's language-independent suite, GitHub's protected end-to-end tests, Shopify's byte-for-byte comparison for a Ruby→Rust storefront renderer ([B/C, Vercel Ship 2026 recap](https://vercel.com/blog/vercel-ship-2026-recap)), and Microsoft's held-out and differential tests.
 
-**Cross-language rewrites** that succeeded all had a strong, pre-existing behavioural oracle: Bun's language-independent test suite with about a million assertions, GitHub's 174,675 lines of end-to-end tests "protected from the agent", Shopify's byte-for-byte output comparison for its Ruby→Rust storefront renderer ([B/C, Vercel Ship 2026 recap](https://vercel.com/blog/vercel-ship-2026-recap)), and Microsoft's held-out and differential tests.
-
-Benchmarks show why the oracle matters more as size grows. On RepoMod-Bench, with hidden implementation-agnostic tests, agent pass rates fell from 91.3% on repositories under 10K lines to 15.3% above 50K lines ([B, arXiv 2602.22518](https://arxiv.org/abs/2602.22518)). An independent November 2026 re-test of eleven LLM C→Rust translators found defects in all of them; their own checks had accepted 86 defective translations, and for 81 of those the check never ran an input that exposed the defect ([B, arXiv 2611.23839](https://arxiv.org/abs/2611.23839)).
+Size makes the oracle matter more. On RepoMod-Bench, with hidden tests, agent pass rates fell from 91.3% on repositories under 10K lines to 15.3% above 50K lines ([B, arXiv 2602.22518](https://arxiv.org/abs/2602.22518)). And the November 2026 re-test of eleven LLM C→Rust translators found that their own checks had accepted 86 defective translations ([B, arXiv 2611.23839](https://arxiv.org/abs/2611.23839); see Chapter 9, *Verification and equivalence*).
 
 **No public, measured case of agent-driven re-platforming onto containers and Kubernetes, no AI-specific Oracle→PostgreSQL migration case, and no Java→Rust rewrite at multi-million-line scale was found** as of December 2026. The ordering below is an inference from transferable patterns, not a precedent (D).
 
@@ -79,8 +72,8 @@ Approve a cross-language rewrite of a service only if all of the following hold.
 | Condition | Threshold |
 |---|---|
 | Behavioural suite runs against legacy and passes | 100% on the legacy build, run in CI |
-| Mutation score of that suite on the legacy code (Chapter 9) | ≥ 80% of non-equivalent mutants killed in the service's core packages |
-| Held-out tranche the agents never see | Exists, ≥ 10% of behavioural cases, run only at gate time |
+| Mutation score of that suite on the legacy code | Meets Chapter 9's tier-3 floor: ≥ 85% of non-equivalent mutants killed in the service's core packages (any cross-language rewrite is tier 3) |
+| Held-out tranche the agents never see | Exists at Chapter 9's tier-3 size (about 30% of behavioural cases), run only at gate time |
 | Read-path dual-run | Available, with noise floor measured (11.3) |
 | Write paths | Comparable by replica state (11.4), or the service has none |
 | Service size | Prefer < 50K lines per slice; above that, decompose first |
@@ -97,18 +90,13 @@ If a service fails the gate, the right answer is usually to keep it in Java on t
 
 ### Techniques
 
-Two well-documented tools set the pattern.
-
-- **GitHub's Scientist** wraps the old code path as the *control* and the new one as the *candidate*. It always returns the control's result, runs both in randomised order, swallows candidate exceptions and logs mismatches and timings. GitHub used it to replace its merge implementation in production, starting at 1% of requests ([B, Scientist README](https://github.com/github/scientist); [B, GitHub, Dec 2015](https://github.blog/2015-12-15-move-fast/)).
-- **Twitter's Diffy** proxies each request to three instances: a *candidate* with new code, a *primary* with known-good code, and a *secondary* with the same known-good code. Primary-versus-secondary disagreement measures non-deterministic noise (timestamps, random IDs, ordering), which is subtracted from primary-versus-candidate disagreement. Diffy ignores POST, PUT and DELETE by default "for safety reasons" ([B, Diffy README](https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md)). The original repository is archived; a fork, Opendiffy, is maintained under a CC BY-NC-ND licence (as of December 2026).
-
-Scientist works in-process and suits a library or module swap inside one JVM. Diffy works at the network edge and suits a service rewrite. Both use the legacy system as the oracle, which avoids the trap of tests generated from the new code encoding the new code's bugs.
+The mechanics of dual-run live in Chapter 9: in-process comparison in the style of GitHub's Scientist, which always returns the old code's result and logs mismatches ([B, Scientist README](https://github.com/github/scientist)), and three-way service-level comparison in the style of Twitter's Diffy, whose primary-versus-secondary comparison measures noise and which skips POST, PUT and DELETE by default ([B, Diffy README](https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md)). Scientist suits a module swap inside one JVM; Diffy suits a whole-service replacement. This chapter is about *staging*: how a slice moves from shadow traffic to sole owner, and what moves it back.
 
 ### Procedure: move one slice from shadow to sole owner
 
 Each stage has entry criteria, exit criteria and a rollback trigger. Times are minimums; the slice stays in a stage until its exit criteria hold (D, adapted from the Scientist and Diffy practice above).
 
-1. **Shadow (0% user-visible).** Mirror read traffic to the new slice; compare responses with noise cancellation. *Exit:* at least one full business cycle (a week for most services, a month-end for anything financial), the divergence rate on normalised responses below your threshold (for example 0.01% of requests), and every divergence cluster ruled on by a human: bug in new, bug in legacy that is a contract, or accepted difference.
+1. **Shadow (0% user-visible).** Mirror read traffic to the new slice; compare responses with noise cancellation. *Exit:* Chapter 9's dual-run decision rule holds (at least one full business cycle, which is a month-end for anything financial; candidate mismatch rate within the noise floor plus about 0.01 percentage points; zero mismatches in financial, regulatory or identity fields), and every divergence cluster has been ruled on by a human: bug in new, bug in legacy that is a contract, or accepted difference.
 2. **Dual-run on writes in an isolated replica.** Replay the write traffic of a captured window against a replica database for the new slice, and compare resulting state (11.4). *Exit:* state reconciliation clean for the replayed window, or every difference ruled on.
 3. **Canary (1%).** Route 1% of real traffic to the new slice, with the legacy path still authoritative for writes where possible. *Exit:* error rate, latency percentiles and business metrics within agreed bounds of the control cohort for several days.
 4. **Ramp (5% → 25% → 50%).** Increase in steps, holding each step for at least one peak period. *Exit:* same criteria as canary at each step.
@@ -135,7 +123,7 @@ stateDiagram-v2
 
 *Figure 11.2. Slice cutover states. Rollback moves traffic back one or more stages; it never requires a code deploy. Bugs found in shadow or replay go back to the factory as new work units with the failing case added to the oracle.*
 
-Two notes on noise. First, normalise before comparing: field order, floating-point formatting, timestamps, generated IDs and whitespace. GitHub's port shipped TypeScript `number` as `f64` so that IDs serialised as `42.0` (B, above). A comparator that normalises numbers will hide exactly that bug. Normalise only what you have ruled is noise, and keep the list of normalisations under tier 3 review (Chapter 10). Second, measure the noise floor with a primary-versus-secondary comparison, as Diffy does, before you interpret any candidate divergence.
+On noise: normalise only what you have ruled is noise (Chapter 9's equivalence contract), keep the list of normalisations under tier 3 review (Chapter 10), and measure the noise floor before interpreting any candidate divergence. A comparator that normalises numbers would have hidden GitHub's `42.0` bug.
 
 ### Failure mode: dual-run that never saw a write
 
@@ -147,17 +135,13 @@ Two notes on noise. First, normalise before comparing: field order, floating-poi
 
 ## 11.4 Data migration cutover and reconciliation
 
-Database cutover is usually the least reversible step in a modernization, and the one with the weakest AI-specific evidence. The tools are conventional.
-
-- **Google's Data Validation Tool** is the documented way to verify Oracle→Cloud SQL for PostgreSQL or AlloyDB migrations ([B, Google Cloud docs](https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/verify-migration?hl=ko); not re-checked in December 2026).
-- **Ora2Pg** compares row counts per table and row-by-row values across simultaneous Oracle and PostgreSQL connections. Its stated prerequisite is "no data change on both side during the check", so it cannot validate a live dual-write system by itself ([B, Ora2Pg slides](https://darold.net/confs/ora2pg-migration-validation-pgconfnyc.pdf); not re-checked).
-- **AWS DMS** has built-in row-level data validation ([B, AWS DMS docs](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html); not re-checked).
+Database cutover is usually the least reversible step in a modernization, and the one with the weakest AI-specific evidence. The reconciliation tools (Google's Data Validation Tool, Ora2Pg, AWS DMS validation) and the three-level procedure on a quiesced snapshot (counts, aggregates, canonical row hashes) are in Chapter 9. Ora2Pg's stated prerequisite, "no data change on both side during the check" ([B, Ora2Pg slides](https://darold.net/confs/ora2pg-migration-validation-pgconfnyc.pdf); not re-checked), is the cutover problem: a live system is never quiet. The procedure below wraps the snapshot reconciliation in the steps a live cutover adds.
 
 ### Procedure: reconcile a database cutover on a live system
 
 1. **Inventory and classify every table**: reference data, transactional data, append-only history, derived data. Each class gets a different reconciliation rule.
-2. **Define normalisation per column type** before any comparison: numeric precision and scale, timestamp time zones and precision, character sets, and the empty-string-versus-NULL difference between Oracle and PostgreSQL. Record each rule; changing one later is an oracle change.
-3. **Run a full reconciliation on a quiesced snapshot.** Restore a consistent snapshot of the source, migrate it, and compare counts, per-row hashes of normalised values, and aggregates (sums of monetary columns per day, counts per status). This is where Ora2Pg-style tools fit.
+2. **Fix the canonical form per column type** (Chapter 9) before any comparison. Changing a rule later is an oracle change.
+3. **Run a full reconciliation on a quiesced snapshot**: counts, aggregates and canonical row hashes, as in Chapter 9.
 4. **Switch to continuous reconciliation for the live window.** While change data capture keeps the target in sync, compare by *watermark*: rows with a modification timestamp or log sequence number older than the replication lag are compared; newer rows are skipped until the next pass.
 5. **Add business invariants.** Account balances equal the sum of their postings; every order has exactly one current status. Check these on both sides. They catch semantic errors that row hashes miss when both sides are wrong in the same way.
 6. **Gate the cutover on a clean pass.** Zero unexplained differences on the last full pass and on the last N continuous passes; every explained difference ruled on and signed by the data owner.
@@ -221,9 +205,9 @@ The regression families are specific enough to build checks for. For a Java esta
 Legal risk is the cutover risk that no test catches. As of December 2026 there is no court ruling on the copyright status of AI-translated code, and the debate is active.
 
 - The **Free Software Foundation Europe** argues that "wholly LLM-generated outputs are not copyrightable as they have no human author, and will therefore by default be considered to be in the public domain", while calling that "overly-simplistic" for mixed human/AI work ([B, advocacy analysis, FSFE, 25 Aug 2026](https://fsfe.org/news/2026/news-20260825-01.html)). It is an advocacy organisation's analysis, not legal advice or law.
-- The **chardet** Python package was rewritten with an LLM and relicensed from LGPL to MIT in March 2026. The original author argued the rewrite is still a derivative work. It is the leading test of "license laundering", with no ruling ([C, Phoronix](https://phoronix.com/news/chardet-llm-rewrite-relicense)).
+- The **chardet** Python package was reimplemented with an LLM and relicensed from LGPL to MIT in March 2026. The original author argued the reimplementation is still a derivative work. It is the leading test of "license laundering", with no ruling ([C, Phoronix](https://phoronix.com/news/chardet-llm-rewrite-relicense)).
 - **Asahi Linux** moved from MIT to GPL in November 2026, citing LLM-assisted license laundering ([C, Slashdot, 9 Nov 2026](https://tech.slashdot.org/story/26/11/09/0440238/)).
-- Debian and Boost held list debates in February 2026 on AI-assisted contributions and license contamination (C, not read in full).
+- Debian and Boost held list debates in February 2026 on AI-assisted contributions and license contamination ([C, debian-vote](https://lists.debian.org/debian-vote/2026/02/msg00044.html); [C, LWN](https://lwn.net/Articles/1064541/); not read in full).
 
 For a legacy modernization the implications cut three ways (D, inference; not legal advice — involve counsel).
 
@@ -309,23 +293,18 @@ Use one copy per slice. Every box needs evidence (a link, a run ID or a signatur
 - Stephen Toub, "Migrating the GitHub Copilot runtime to Rust using Copilot", GitHub Blog, Sep 2026: https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
 - OpenAI, "Rapidly scaling online storage to serve over 1 billion ChatGPT users" (part one), 11 Sep 2026: https://openai.com/index/scaling-storage-one-billion-users-part-one/
 - Google, arXiv 2501.06972: https://arxiv.org/abs/2501.06972
-- Google, arXiv 2504.09691: https://arxiv.org/html/2504.09691v1
 - Brex, engineering journal post on agent automations for migrations, Jul 2026: https://www.brex.com/journal/agent-automations-for-big-migrations
 - Cursor, Navan case: https://cursor.com/blog/navan
 - AWS, Amazon Q Developer Java upgrade milestone: https://aws.amazon.com/blogs/devops/amazon-q-developer-just-reached-a-260-million-dollar-milestone/
-- Microsoft Command Line, agentic software engineering and large-scale code migration, 26 Oct 2026: https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/
 - Engineering at Meta, "Translating Java to Kotlin at scale", 18 Dec 2024: https://engineering.fb.com/2024/12/18/android/translating-java-to-kotlin-at-scale/
 - Vercel, "Vercel Ship 2026 recap", 15 Oct 2026: https://vercel.com/blog/vercel-ship-2026-recap
 - RepoMod-Bench, arXiv 2602.22518: https://arxiv.org/abs/2602.22518
 - Independent re-test of LLM C→Rust translators, arXiv 2611.23839: https://arxiv.org/abs/2611.23839
 - GitHub Scientist README: https://github.com/github/scientist
-- GitHub Engineering, "Move Fast and Fix Things", 15 Dec 2015: https://github.blog/2015-12-15-move-fast/
-- Twitter Diffy README (archived): https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md ; Opendiffy fork: https://github.com/opendiffy/diffy
-- Google Cloud, Database Migration Service, verify an Oracle→PostgreSQL migration: https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/verify-migration?hl=ko
+- Twitter Diffy README (archived): https://raw.githubusercontent.com/twitter-archive/diffy/master/README.md
 - G. Darold, Ora2Pg migration validation slides: https://darold.net/confs/ora2pg-migration-validation-pgconfnyc.pdf
-- AWS DMS, data validation: https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html
 - FSFE, "Copyrightability of LLM-generated code", 25 Aug 2026: https://fsfe.org/news/2026/news-20260825-01.html
-- Phoronix, chardet LLM rewrite and relicense: https://phoronix.com/news/chardet-llm-rewrite-relicense ; Armin Ronacher, "Theseus": https://lucumr.pocoo.org/2026/3/5/theseus.md
-- Slashdot, Asahi Linux relicensing, 9 Nov 2026: https://tech.slashdot.org/story/26/11/09/0440238/ ; OSNews, "The great license washing has begun": https://www.osnews.com/story/144547/the-great-license-washing-has-begun/
+- Phoronix, chardet LLM rewrite and relicense: https://phoronix.com/news/chardet-llm-rewrite-relicense
+- Slashdot, Asahi Linux relicensing, 9 Nov 2026: https://tech.slashdot.org/story/26/11/09/0440238/
 - Debian-vote discussion, Feb 2026: https://lists.debian.org/debian-vote/2026/02/msg00044.html ; LWN: https://lwn.net/Articles/1064541/
 - Literature review: `research/literature-review/reports/AI software factories for legacy modernization.md`; notes `04_verification_and_build_infra.md` (A1), `06_open_problems_and_future.md` (legal/licensing); case files `research/cases/2026-bun-zig-to-rust.md`, `2026-github-copilot-runtime-rust.md`, `2026-openai-habitat-rust.md`, `2026-shopify-factories-lutke.md`.

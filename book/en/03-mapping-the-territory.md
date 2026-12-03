@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 3. Mapping the territory
 
@@ -25,7 +25,7 @@ The second reason is that structured, symbolic context beats asking a model to r
 
 A 2026 industrial result makes the same point for Java specifically: dependency-batched translation of a 51,000-line Java→Kotlin system reached 100% compile and test success, against 38% compile and 9% test success for file-by-file translation ([DepWareTrans, B, abstract only](https://arxiv.org/abs/2608.14128)).
 
-One caution belongs here, and Chapter 14 returns to it. Retrieval tricks for code are being absorbed by models: agentic search over long context has largely replaced embedding-based retrieval in coding agents ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). What is *not* absorbed is knowledge the model cannot derive by reading the repository. Which services share the `ORDERS` table in production, which beans are actually instantiated under the production profile, and which code paths ran in the last thirteen months are facts about your running estate. They are not facts in the source. That is the part of the map worth building.
+One caution belongs here, and Chapter 14, *When the harness dissolves into the model*, returns to it. Retrieval tricks for code are being absorbed by models: agentic search over long context has largely replaced embedding-based retrieval in coding agents ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). What is *not* absorbed is knowledge the model cannot derive by reading the repository. Which services share the `ORDERS` table in production, which beans are actually instantiated under the production profile, and which code paths ran in the last thirteen months are facts about your running estate. They are not facts in the source. That is the part of the map worth building.
 
 ## 3.2 Six layers of coupling in a Java estate
 
@@ -138,7 +138,7 @@ The `evidence` attribute is what makes the map safe to automate against. An agen
    - *runtime edge with no static counterpart*: hidden coupling (3.5);
    - *both present*: confirmed edge.
 
-Write the reconciliation report per service. It becomes the first section of the service's spec package in Chapter 4.
+Write the reconciliation report per service. It becomes the first section of the service's spec package in Chapter 4, *Recovering intent*.
 
 > [LAB TODO: measure, on a public multi-module Java codebase, how many runtime-observed edges have no static counterpart in jdeps and in a points-to call graph, and how many static edges are never exercised by the project's test suite.]
 
@@ -176,7 +176,7 @@ But "dead" is a claim about absence, and absence is hard to observe. Static unre
 
 ### Decision rule: when code may be treated as dead
 
-Treat a method, class or endpoint as **dead** only if all four hold (D, my heuristic; tune to your estate):
+Treat a method, class or endpoint as **dead** only if all four hold (D, my heuristic; the thresholds are proposals to tune to your estate):
 
 1. **Static**: unreachable from any entry point in the unified graph, including inferred reflective and DI edges.
 2. **Runtime**: not observed in production for at least one full business cycle. For most enterprise estates that means **at least 13 months**, so that every annual job has run once. Where you cannot wait, use a shorter window only for code with no date- or calendar-dependent logic, and say so in the record.
@@ -256,7 +256,7 @@ These are facts about the estate, so they do not age with model releases. A stro
 
 *How to detect it.* Every query result carries the graph build timestamp and the commit it was built from. A gate compares that commit with the agent's working tree.
 
-*How to fix it.* Rebuild Layers 1 and 2 incrementally on every merge to the main branch (they are cheap), Layers 3–6 nightly, and refuse `impact()` answers older than the agent's base commit for the touched modules. Chapter 8 covers the build capacity this needs.
+*How to fix it.* Rebuild Layers 1 and 2 incrementally on every merge to the main branch (they are cheap), Layers 3–6 nightly, and refuse `impact()` answers older than the agent's base commit for the touched modules. Chapter 8, *The infrastructure bottleneck*, covers the build capacity this needs.
 
 ## 3.7 From map to slices
 
@@ -264,7 +264,9 @@ The map's main output is a list of candidate slices: pieces of the estate that a
 
 From architecture: Fowler's **Strangler Fig** replaces a system incrementally by routing functionality to new components until the old can be retired ([B](https://martinfowler.com/bliki/StranglerFigApplication.html)). Slices should therefore sit where you can put a router: an HTTP route, a message topic, a batch job boundary, a table owner.
 
-From factory practice: work parallelises when **each slice has its own independent pass/fail signal and a single writer**. In Anthropic's C-compiler run, sixteen agents parallelised well while there were many independent failing tests, and gave no speed-up when the task became one monolithic verdict; a GCC reference oracle that gave each agent a distinct failing file restored parallelism ([B](https://www.anthropic.com/engineering/building-c-compiler)). Cognition reports that multi-agent systems "work best today when writes stay single-threaded" ([B](https://cognition.ai/blog/multi-agents-working)). Microsoft reports that "migrating feature by feature works better than translating a component line by line" ([B](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)). No published study compares slicing strategies head to head (module, interface-first, strangler, test-by-test), so what follows is a synthesis (D).
+From factory practice: work parallelises when **each piece has its own independent pass/fail signal and a single writer**. Sixteen agents in Anthropic's C-compiler run gave no speed-up on one monolithic verdict until a GCC reference oracle gave each agent a distinct failing file ([B](https://www.anthropic.com/engineering/building-c-compiler)), and Microsoft reports that "migrating feature by feature works better than translating a component line by line" ([B](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)). Chapter 5, *Factory architecture*, sets out the multi-agent evidence behind this rule. No published study compares slicing strategies head to head (module, interface-first, strangler, test-by-test), so what follows is a synthesis (D).
+
+A note on terms. In this book a **slice** is a unit of migration and cutover: something you can route, verify and switch over on its own. The factory then breaks each slice into **work units**, each with its own verdict and a single writer (Chapter 5). A small slice may be a single work unit; a large one is many.
 
 ### The slice test
 
@@ -283,7 +285,7 @@ A candidate slice passes if it meets all five conditions:
 3. **Merge on shared writes.** Merge seeds whose subgraphs write the same tables, unless you plan to extract table ownership first.
 4. **Measure.** For each candidate, compute size, boundary width (count of crossing edges by type), number of shared written tables, existing test coverage of its entry points, and runtime traffic volume.
 5. **Classify by oracle readiness** (decision rule below).
-6. **Order.** Within each class, put leaf slices (few inbound edges) before hub slices, and same-language re-platforming before cross-language rewriting. Public evidence is strongest for same-language migrations inside strong build systems (Google, Brex; see Chapter 2).
+6. **Order.** Within each class, put leaf slices (few inbound edges) before hub slices, and same-language re-platforming before cross-language rewriting. Public evidence is strongest for same-language migrations inside strong build systems (Google, Brex; see Chapter 2, *The field so far*).
 7. **Freeze boundaries.** For each slice that will be worked on, add ArchUnit or equivalent rules that fail the build if code inside the slice gains new dependencies across the boundary.
 
 ### Decision rule: oracle readiness classes
@@ -321,7 +323,7 @@ This decision tree answers: given a candidate slice, what is the next piece of w
 
 *How to detect it.* For each slice, count failing tests that are attributed to it alone. If most failures are shared across slices, the slices have no independent verdict.
 
-*How to fix it.* Either re-draw slices so each has its own tests, or build a reference oracle that isolates them: run the legacy implementation for all modules except one, and the new implementation for that one, so each failure has one owner. This is the Java estate's equivalent of the GCC oracle.
+*How to fix it.* Either re-draw slices so each has its own tests, or build a reference oracle that isolates them: run the legacy implementation for all modules except one, and the new implementation for that one, so each failure has one owner. This is the Java estate's equivalent of the GCC oracle; Chapter 5 turns it into work-unit design.
 
 ## Playbook
 
@@ -360,7 +362,6 @@ This decision tree answers: given a candidate slice, what is the next piece of w
 - AgentModernize, arXiv 2605.17535: https://arxiv.org/abs/2605.17535 (B)
 - Fowler, Strangler Fig Application: https://martinfowler.com/bliki/StranglerFigApplication.html (B)
 - Anthropic, "Building a C compiler with a team of parallel Claudes" (5 Feb 2026): https://www.anthropic.com/engineering/building-c-compiler (B)
-- Cognition, "Multi-Agents: What's Actually Working" (22 Apr 2026): https://cognition.ai/blog/multi-agents-working (B)
 - Microsoft Command Line, "Cheap code, precious trust" (26 Oct 2026): https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/ (B)
 - Tool documentation (tool options, as of December 2026; not re-checked for this draft):
   - Gradle dependency reports: https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html

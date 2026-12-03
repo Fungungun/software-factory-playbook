@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Preface
 
@@ -16,7 +16,7 @@ It is not a tutorial for any particular tool. Products and models change every f
 
 **Verification, not generation, now gates legacy modernization.**
 
-As of December 2026, AI agents can write most of a large migration, but only when the project already has an executable oracle the agents cannot change. The two best-documented public ports, Bun's move from Zig to Rust and GitHub's port of the Copilot runtime from TypeScript to Rust, each moved roughly 500,000 to 800,000 lines in weeks for low six figures of tokens ([B](https://bun.com/blog/bun-in-rust); [B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)). Both rested on a large behavioural test suite that existed before the agents started and that the agents were not allowed to rewrite. Where that oracle is missing, the same agents produce fluent code whose correctness nobody can establish.
+As of December 2026, AI agents can write most of a large migration, but only when the project already has an executable oracle the agents cannot change. The two best-documented public ports each produced roughly 800,000 lines of Rust: Bun ported 535,496 lines of Zig in 11 days to merge for about $165,000 of tokens, and GitHub ported its Copilot runtime from TypeScript in about 14.5 weeks for about $120,000 ([B](https://bun.com/blog/bun-in-rust); [B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/); self-reported). Both rested on a large behavioural test suite that existed before the agents started and that the agents were not allowed to rewrite. Where that oracle is missing, the same agents produce fluent code whose correctness nobody can establish.
 
 Three consequences shape the rest of the book:
 
@@ -30,12 +30,12 @@ Being "AI-ready", in this book's sense, means being *verifiable*.
 
 The book has six parts.
 
-- **Part I, Why now** (Chapters 1–2), explains why large human-only rewrites stall and surveys what the public record actually shows about AI-driven migrations.
-- **Part II, Understanding the system** (Chapters 3–4), covers mapping dependencies and hidden coupling and recovering intent as machine-checkable contracts.
-- **Part III, Building the factory** (Chapters 5–8), covers planner, worker and verifier roles, control signals against overclaiming, coordination economics and the build and CI bottleneck.
-- **Part IV, Proving it works** (Chapters 9–10), covers equivalence verification and the design of human review.
-- **Part V, Running it for real** (Chapters 11–13), covers cutover, economics and team structure.
-- **Part VI, What's next** (Chapter 14), tracks which of today's techniques models are absorbing.
+- **Part I, Why now**, explains why large human-only rewrites stall (Chapter 1, *The legacy wall*) and surveys what the public record actually shows about AI-driven migrations (Chapter 2, *The field so far*).
+- **Part II, Understanding the system**, covers mapping dependencies and hidden coupling (Chapter 3, *Mapping the territory*) and recovering intent as machine-checkable contracts (Chapter 4, *Recovering intent*).
+- **Part III, Building the factory**, covers planner, worker and verifier roles (Chapter 5, *Factory architecture*), controls against overclaiming (Chapter 6, *Control signals*), token and governance budgets (Chapter 7, *Coordination economics*) and the build and CI bottleneck (Chapter 8, *The infrastructure bottleneck*).
+- **Part IV, Proving it works**, covers equivalence verification (Chapter 9, *Verification and equivalence*) and the design of human review (Chapter 10, *Humans in the loop*).
+- **Part V, Running it for real**, covers cutover (Chapter 11, *Cutover and risk*), the cost model (Chapter 12, *The economics*) and team structure (Chapter 13, *Organizing the team*).
+- **Part VI, What's next**, tracks which of today's techniques models are absorbing (Chapter 14, *When the harness dissolves into the model*).
 
 ## How to read it
 
@@ -58,13 +58,15 @@ This field moves faster than its evidence. Company blogs, podcast transcripts, v
 | **C** | Secondary relay or industry talk: press, aggregators, summaries, a vendor speaking about its customer | The origin named, and cautious wording |
 | **D** | Speculation, forecast, marketing projection, or my own inference | Stated explicitly as "I think", "I infer" or "predicted" |
 
-Four rules govern how the grades are used.
+Five rules govern how the grades are used.
 
 **A B grade means "they really said it", not "it is true".** When a company publishes its own case study, the grade is B because the source is primary. It does not mean anyone independently measured the result. Where a result was measured by an independent party, such as MIT Lincoln Laboratory's evaluation for DARPA's TRACTOR programme, the text says so.
 
 **A quote and its content can have different grades.** A CEO's forecast, quoted from a verified transcript, is B as a quotation and D as a claim about the future. I write this as "B quote, D forecast".
 
 **Measured, estimated and predicted are kept apart.** "We migrated 3,500 files in six weeks" is a measurement. "It would have taken 1.5 years by hand" is an estimate against a counterfactual. "All human code will be replaced within a year" is a prediction. Most headline savings in this field are of the second kind. Chapter 2 separates them case by case.
+
+**Proposed thresholds are D.** Where I propose a threshold (a mutation-score floor, a pace-gate ratio, a slice size), it is graded D and says so. Calibrate it on your own data.
 
 **Unconfirmed means unconfirmed.** Where the research behind this book could not open or verify a source, the claim is marked "unconfirmed" and should not be cited as fact.
 

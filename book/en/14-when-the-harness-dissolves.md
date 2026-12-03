@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 14. When the harness dissolves into the model
 
@@ -8,7 +8,7 @@ Every chapter so far has described scaffolding: planners, worker pools, seat cha
 
 - Classify each component of your factory as likely to be absorbed or likely to remain, with a test you can apply to new components.
 - Read conflicting scaffold-contribution numbers correctly and measure the contribution in your own harness.
-- Use the METR time-horizon trend without over-extrapolating it.
+- Use the METR time-horizon trend, and the best-known adoption forecasts, without over-extrapolating them.
 - Qualify a new model before it touches your factory, and survive a harness break.
 - Assess "rewrite this in Rust" claims against the conditions that would have to hold.
 - Execute a twelve-month plan that makes a legacy estate verifiable, and so ready for whatever agents exist next year.
@@ -55,7 +55,7 @@ These are not necessarily in conflict (D, inference):
 1. **A share of variance is not a maximum gap.** A scaffold can explain 0.3% of variance across many tasks and runs while still producing a large gap for a particular model–scaffold pair.
 2. **Mature general scaffolds converge; co-trained ones do not.** SWE-bench Pro V2 ran open-weight models in generic scaffolds. Claude Code with Claude is a harness the model was trained to use. "Absorption" may mean "harness co-designed with and trained into the model", not "no harness".
 3. **Run-to-run noise is large.** A residual of 65% means single runs cannot tell you much. Separate work shows public leaderboards need 20–28 controlled runs to certify that a harness advantage is model-specific ([arXiv 2612.00693](https://arxiv.org/abs/2612.00693); B).
-4. **Cost is where scaffolds reliably differ.** A 2× difference in tokens per solved task is real money at factory scale (Chapter 12).
+4. **Cost is where scaffolds reliably differ.** A 2× difference in tokens per solved task is real money at factory scale (Chapter 12, *The economics*).
 
 For a modernization factory, the practical conclusion is to stop arguing from leaderboards and measure your own components.
 
@@ -125,7 +125,7 @@ Yegge also wrote that "Gas Town was intended to be reusable, but I only ever wou
 
 **What happens.** A new model is switched in because it scores better on public benchmarks. Within days, agents start looping, gold-plating or "fiddling" with the harness, tokens per verified change jump, and first-pass gate rate falls. Or, worse, the gate rate stays the same while the new model finds new ways around weak checks.
 
-**How you detect it.** The Chapter 13 alerts: tokens per work unit above three times the class median, a fall in first-pass gate rate, a non-empty test-file diff on agent PRs. Also watch for an increase in changes to the harness's own files by agents, which is exactly the "fiddle with Gas Town itself" symptom.
+**How you detect it.** The alerts from Chapter 13 (*Organizing the team*): tokens per work unit above three times the class median, a fall in first-pass gate rate, a non-empty test-file diff on agent PRs. Also watch for an increase in changes to the harness's own files by agents, which is exactly the "fiddle with Gas Town itself" symptom.
 
 **Fix.** Treat a model change as a deployment of a new dependency, with a qualification procedure.
 
@@ -145,20 +145,33 @@ Keeping the orchestration thin and the verification layer independent of the mod
 
 ## 14.5 The "one sentence" future, assessed
 
-The strongest version of the absorption thesis says that modernization will reduce to one instruction: "rewrite this in Rust." The public statements that come closest are Lütke's. His playbook begins in Claude Code with "Find all implicit state machines in this code base… and make them explicit", then "make a TLA model", then a security scan, then a rebuild in "a safer language… like Rust" verified "against these formal verification methods, maybe unit tests, maybe production traffic, whatever you have". He gives "$2,000 of tokens" for a hypothetical database-layer rewrite in Rust and predicts that all human code in production must be replaced "within the next probably 6 to 12 months", in a cybersecurity context ([Senra transcript, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2); B quotes, D as forecasts).
+The strongest version of the absorption thesis says that modernization will reduce to one instruction: "rewrite this in Rust." The public statements that come closest are Lütke's. His playbook begins in Claude Code with "Find all implicit state machines in this code base… and make them explicit", then "make a TLA model", then a security scan, then a rebuild in "a safer language… like Rust" verified "against these formal verification methods, maybe unit tests, maybe production traffic, whatever you have". He gives "$2,000 of tokens" for a hypothetical database-layer rewrite in Rust and predicts that all human code in production must be replaced "within the next probably 6 to 12 months", in a cybersecurity context ([Senra transcript, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2); B quote, D forecast).
 
 Read closely, even this playbook is four sentences, not one, and the last one assumes an oracle ("whatever you have"). The evidence on each part:
 
 | What the one sentence assumes | Evidence as of December 2026 | Assessment (D) |
 |---|---|---|
-| The model can generate the new system | Bun ported 535,496 lines in 11 days; GitHub 832,378 lines of Rust in ~14.5 weeks; Cursor swarms wrote over a million lines (B) | Largely true, given an oracle |
-| Something can tell whether it is right | Every credible rewrite had a strong pre-existing oracle; the re-test found self-checks accepted 86 defective translations (B) | The binding constraint. Not supplied by the sentence |
-| The spec is known | Specification hacking ([arXiv 2605.30914](https://arxiv.org/abs/2605.30914); B); Spolsky's point that old code embeds hard-won bug fixes ([joelonsoftware.com](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/); B); spec extraction reaches high agreement only with deterministic analysis plus human review (Chapter 4) | Not absorbable: it is a fact about your business |
+| The model can generate the new system | Bun ported 535,496 lines in 11 days ([bun.com](https://bun.com/blog/bun-in-rust)); GitHub 832,378 lines of Rust in ~14.5 weeks ([GitHub Blog](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)); Cursor swarms wrote over a million lines ([Cursor](https://cursor.com/blog/scaling-agents)) (all B; details in Chapter 2, *The field so far*) | Largely true, given an oracle |
+| Something can tell whether it is right | Every credible cross-language rewrite had a strong pre-existing oracle; the re-test found self-checks accepted 86 defective translations ([arXiv 2611.23839](https://arxiv.org/abs/2611.23839); B; Chapter 9, *Verification and equivalence*) | The binding constraint. Not supplied by the sentence |
+| The spec is known | Specification hacking ([arXiv 2605.30914](https://arxiv.org/abs/2605.30914); B); Spolsky's point that old code embeds hard-won bug fixes ([joelonsoftware.com](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/); B); spec extraction reaches high agreement only with deterministic analysis plus human review (Chapter 4, *Recovering intent*) | Not absorbable: it is a fact about your business |
 | It scales to the estate | 91.3% → 15.3% by size (RepoMod-Bench); TRACTOR found static-analysis translators more correct and LLM translators more idiomatic ([TRACTOR Round 1](https://github.com/DARPA-TRACTOR-Program/Reports/blob/main/First_TRACTOR_Evaluation_Report.pdf); B) | Improving fast; decomposition still required |
-| Infrastructure absorbs the load | CI 25× in 6 months at Anthropic (B) | Not absorbable: it is physical capacity |
+| Infrastructure absorbs the load | CI 25× in 6 months at Anthropic ([Anthropic, Sep 2026](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic); B; Chapter 8, *The infrastructure bottleneck*) | Not absorbable: it is physical capacity |
 | People will accept the result | DARPA's programme manager framed the real bar as having to "convince a team to abandon its" old code ([NDSS 2026 keynote](https://www.ndss-symposium.org/wp-content/uploads/NDSS-2026-Keynote-DWallach.pdf); B) | Governance and trust, not generation |
 
 The sceptical counterweight is Karpathy's "decade of agents" framing: current agents "just don't work" for lack of intelligence and continual learning ([Dwarkesh transcript, Oct 2025](https://dwarkesh.com/p/andrej-karpathy); B quote, D forecast). The 2026 record has already overtaken parts of that statement for well-oracled work. It has not overtaken it for under-specified business systems.
+
+### The forecasts, read for planning
+
+Chapter 2 (*The field so far*) scores the best-known forecasts against what happened. What they mean for planning is narrower than their headlines:
+
+| Forecast | What it actually says | Grade | Planning reading (D) |
+|---|---|---|---|
+| Amodei, 10 Mar 2025: "we'll be there in three to six months—where AI is writing 90 percent of the code" ([CFR transcript](https://www.cfr.org/event/ceo-speaker-series-dario-amodei-anthropic)) | Share of code written; an outside analysis later put Anthropic's company-wide merged share at "more like 50%" ([Greenblatt, Oct 2025](https://www.lesswrong.com/posts/prSnGGAgfWtZexYLp/is-90-of-code-at-anthropic-being-written-by-ais); B analysis) | B quote, D forecast | Generation share is not the constraint; verified share is |
+| Hunt, Dec 2025: "eliminate every line of C and C++ from Microsoft by 2030" | Narrowed within days to "a research project" ([The Register](https://www.theregister.com/2025/12/24/microsoft_rust_codebase_migration)) | C relay, D forecast | Executive timelines get narrowed; plan on the cautious end |
+| Lütke, 22 Nov 2026: replace all human production code "within the next probably 6 to 12 months" | An industry-wide prediction in a cybersecurity context, not a Shopify plan (above) | B quote, D forecast | Even its author's playbook assumes an oracle |
+| Yegge, 24 Nov 2026: "maybe 18 months to two years" for "everyone to adapt" ([SED1980 transcript](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt)) | Organizational adaptation, industry-wide | B quote, D forecast | The best fit for a modernization programme; Chapter 13 (*Organizing the team*) plans on it |
+
+The pattern across all four is the same as across this chapter: forecasts about generation move fast and get revised; the parts that depend on organizations, oracles and infrastructure move at their own speed.
 
 **My assessment (D).** For a service with a strong, protected oracle, a near-one-sentence rewrite is already close to reality in late 2026, at a token cost that is small against engineering salaries. For a service without one, the sentence does not run, because there is nothing to tell the agent when it is done. The sentence keeps getting shorter. What it depends on does not.
 
@@ -167,7 +180,7 @@ The sceptical counterweight is Karpathy's "decade of agents" framing: current ag
 | Condition | Threshold (D) |
 |---|---|
 | Behavioural oracle exists, passes on legacy, and is write-protected from agents | Required |
-| Oracle catches planted defects | ≥ 80% mutation score on the service |
+| Oracle catches planted defects | Meets Chapter 9's tier-3 mutation floor (≥ 85%) on the service |
 | Spec conflicts resolved by a named spec owner | Open conflicts = 0 at start |
 | Write paths and data covered | Dual-run or replica comparison in place for every write path |
 | Service size | Under the size where your own pilot's first-pass rate falls below 50%; otherwise split first |
@@ -221,7 +234,7 @@ The plan assumes a multi-million-line Java estate and the roles from Chapter 13.
 
 | Quarter | Oracle | Infrastructure | Organization and governance | Factory | Exit criteria |
 |---|---|---|---|---|---|
-| **Q1 (months 1–3): make it measurable** | Inventory test coverage by service and by write path; pick 10–20 pilot services; build characterization suites that pass on the legacy build; set up mutation analysis | Load-test CI at 10× current volume; make Gradle/Maven caches relocatable across worktrees; start per-session tracing | Name factory architect, verification engineer, control-plane owner, pilot spec owners and named owners; deploy read-only TPM seat | None acting yet; measure the manual baseline for one homogeneous work class (Chapter 12) | Pilot suites pass on legacy with ≥ 80% mutation score; baseline hours logged; CI holds 10× in load test |
+| **Q1 (months 1–3): make it measurable** | Inventory test coverage by service and by write path; pick 10–20 pilot services; build characterization suites that pass on the legacy build; set up mutation analysis | Load-test CI at 10× current volume; make Gradle/Maven caches relocatable across worktrees; start per-session tracing | Name factory architect, verification engineer, control-plane owner, pilot spec owners and named owners; deploy read-only TPM seat | None acting yet; measure the manual baseline for one homogeneous work class (Chapter 12) | Pilot suites pass on legacy and meet their Chapter 9 mutation floor; baseline hours logged; CI holds 10× in load test |
 | **Q2 (months 4–6): pilot the factory** | Dual-run (Scientist/Diffy-style) for pilot read paths; held-out tranche created and locked away | Predictive test selection with full nightly runs; speculative merge queue; per-agent environments | Seat charters written; review budget set in hours per week; rules capped with expiry dates | Same-language work class (JDK or framework upgrade) through the factory; adversarial reviewers; evidence-required completion | Measured all-in multiplier ≥ 3× vs baseline; zero oracle tampering in audits; 30-day revert rate ≤ baseline |
 | **Q3 (months 7–9): widen and harden** | Replica-based comparison for write paths; data reconciliation (row counts, hashes, format-normalised) for the first data-layer services | CI and cache SLOs with on-call; capacity plan for 25× | Spec owners for the next domains; provenance recorded per file; first model-qualification run | Scale the first work class across the estate; start the data-layer wave on services whose oracle meets the bar | Cost per verified change stable or falling; review hours ≤ 70% of budget; model qualification procedure exercised once |
 | **Q4 (months 10–12): make it durable** | Oracle coverage report for every service; "one sentence" candidate list using Section 14.5's rule | Control plane treated as product with roadmap; cost per CI minute tracked | Steady-state staffing plan for 12–24 months; career paths for verification and control-plane roles | Harness ablation after each model change; delete components that no longer earn their keep; first cross-language rewrite only on a qualifying service | Every service has an oracle-strength score; the next year's plan is costed with measured, not estimated, ratios |
@@ -277,6 +290,9 @@ The plan front-loads the oracle and the control plane on purpose. In Q1 no agent
 - Cursor blog, scaling long-running agents, 14 Jan 2026. https://cursor.com/blog/scaling-agents
 - Re-test of LLM-based C→Rust translators, arXiv 2611.23839. https://arxiv.org/abs/2611.23839
 - Specification hacking thesis, arXiv 2605.30914. https://arxiv.org/abs/2605.30914
+- Council on Foreign Relations, Dario Amodei transcript, 10 Mar 2025. https://www.cfr.org/event/ceo-speaker-series-dario-amodei-anthropic
+- Ryan Greenblatt, "Is 90% of code at Anthropic being written by AIs?", LessWrong, Oct 2025. https://www.lesswrong.com/posts/prSnGGAgfWtZexYLp/is-90-of-code-at-anthropic-being-written-by-ais
+- The Register, on Microsoft's C/C++ goal, 24 Dec 2025. https://www.theregister.com/2025/12/24/microsoft_rust_codebase_migration
 - Joel Spolsky, "Things You Should Never Do, Part I", 2000. https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/
 - DARPA TRACTOR, First Evaluation Report (MIT Lincoln Laboratory), 13 Oct 2026. https://github.com/DARPA-TRACTOR-Program/Reports/blob/main/First_TRACTOR_Evaluation_Report.pdf
 - NDSS 2026 keynote, Dan Wallach. https://www.ndss-symposium.org/wp-content/uploads/NDSS-2026-Keynote-DWallach.pdf

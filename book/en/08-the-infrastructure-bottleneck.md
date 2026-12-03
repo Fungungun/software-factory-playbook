@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 8. The infrastructure bottleneck
 
@@ -21,7 +21,7 @@ The first-party evidence from 2026 is consistent. It does not come from vendors 
 
 **GitHub.** Octoverse 2026 reports that by September 2026 more than 40% of pull requests on GitHub started with an agent's first draft, up from 17% in March, which is about 110 million agent-started PRs in September alone. GitHub Actions "ran a job 1,440 times every second this year", more than three times the previous year's total. Merged PRs "more than tripled to 1.3 billion" ([Octoverse 2026](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/); B). The reporting window is October 2025 to September 2026 and covers public and private repositories.
 
-**Linear.** Linear's test suite almost quadrupled after the start of 2026. "Agents now write the majority of our tests", and the company is adding roughly 2,000 tests a week ([Linear, Sep 2026](https://linear.app/now/ci-bottleneck-reworked); B). Its rework is a useful catalogue of unglamorous fixes. Consolidating seven checks into two jobs "saved roughly 87,000 runner-minutes per month, equivalent to 11.8% of our total CI usage". Sharing Vitest module state cut the slowest shard from about 300–379 s to about 195 s, and Linear itself calls this "the optimization with the highest correctness risk". Setup work allowed 8 shards with 7.5 minutes of setup instead of 4 shards with 8.3. Net effect: PR wait fell from more than 6 minutes to just over 5, and runner time per test roughly halved. That is a large engineering effort to hold latency roughly flat against a quadrupling suite.
+**Linear.** Linear's test suite almost quadrupled after the start of 2026. "Agents now write the majority of our tests", and the company is adding roughly 2,000 tests a week ([Linear, Sep 2026](https://linear.app/now/ci-bottleneck-reworked); B). Its rework is a catalogue of unglamorous fixes: consolidating seven checks into two jobs "saved roughly 87,000 runner-minutes per month, equivalent to 11.8% of our total CI usage", and sharing Vitest module state cut the slowest shard from about 300–379 s to about 195 s, which Linear calls "the optimization with the highest correctness risk". Net effect: PR wait fell from more than 6 minutes to just over 5, and runner time per test roughly halved. That is a large effort to hold latency flat against a quadrupling suite.
 
 **Shopify.** "CI had to scale by an order of magnitude, almost overnight. Merge queues became load-bearing. The build cache became a product" ([Shopify Engineering, May 2026](https://shopify.engineering/under-the-river); B). On the developer-machine side, "just three or four [agentic] workflows were enough to max out a laptop", so Shopify built per-session remote Mac and Linux environments ([Shopify Remote Dev, Oct 2026](https://shopify.engineering/remote-dev); B).
 
@@ -71,7 +71,7 @@ Agent count should follow verified throughput, not the other way round. Stop inc
 | Build-cache hit rate on agent builds | < 50% | Caching is broken across worktrees (Section 8.3) |
 | Control-plane incidents | interval shrinking month on month | The Anthropic pattern; redesign before scaling |
 
-More agents beyond these limits do not produce more merged changes. They produce more waiting, more rebasing, more conflicts and more token spend per merged change.
+More agents beyond these limits do not produce more merged changes. They produce more waiting, more rebasing, more conflicts and more tokens per verified change.
 
 > [LAB TODO: on a public multi-module Java project, measure CI jobs, runner-minutes and queue wait as the number of concurrent agents goes 1 → 4 → 16 → 64, with and without a shared build cache and test selection. Report the multiplier per agent.]
 
@@ -115,14 +115,7 @@ Maven estates have the Apache Maven Build Cache Extension, which "requires Apach
 
 Bazel gives the strongest guarantees: hermetic actions with declared inputs, a content-addressed action cache and output store, and the Remote Execution API, which lets a shared fleet run build and test actions for every client. Java support comes from Bazel's Java rules, with third-party Maven dependencies typically managed by [rules_jvm_external](https://github.com/bazelbuild/rules_jvm_external) (B, project page; not re-checked in our review).
 
-The evidence on speedups is mostly vendor-reported:
-
-- A 2024 study of 383 Bazel projects found a median 4.22× speedup from a CI cache for long-build projects ([arXiv 2405.00796](https://ar5iv.arxiv.org/html/2405.00796); B, not re-checked).
-- EngFlow reports Iterable's P90 build time falling from 42 to 17 minutes after an sbt→Bazel move. The codebase was Scala, not Java ([EngFlow, Jul 2026](https://blog.engflow.com/2026/07/28/iterable-cuts-p90-build-time-from-42-minutes-to-17-minutes-with-engflow/); D, vendor-reported).
-- EngFlow reports Envoy Mobile's build-and-test time falling from about 2 hours to about 20 minutes with remote execution, on a multi-language build ([EngFlow case study](https://www.engflow.com/caseStudies/envoymobile); D, vendor-reported).
-- Snowflake found that remote execution can be dominated by moving large artifacts between the remote cache and local machines, and had to reduce those transfers ([Snowflake engineering](https://www.snowflake.com/en/engineering-blog/fast-reliable-builds-snowflake-bazel); B, not re-checked).
-
-Snowflake's finding matters for agents: a hundred agents on one host each downloading the same multi-hundred-megabyte outputs can saturate the network before they saturate the CPUs.
+The one non-vendor figure is a 2024 study of 383 Bazel projects, which found a median 4.22× speedup from a CI cache for long-build projects ([arXiv 2405.00796](https://ar5iv.arxiv.org/html/2405.00796); B, not re-checked). Vendor case studies report larger gains on non-Java builds, such as Iterable's Scala P90 falling from 42 to 17 minutes ([EngFlow, Jul 2026](https://blog.engflow.com/2026/07/28/iterable-cuts-p90-build-time-from-42-minutes-to-17-minutes-with-engflow/); D, vendor-reported) and Envoy Mobile's build-and-test from about 2 hours to about 20 minutes ([EngFlow case study](https://www.engflow.com/caseStudies/envoymobile); D, vendor-reported). Snowflake found remote execution can be dominated by moving large artifacts between the remote cache and local machines ([Snowflake engineering](https://www.snowflake.com/en/engineering-blog/fast-reliable-builds-snowflake-bazel); B, not re-checked). That matters for agents: a hundred agents on one host downloading the same multi-hundred-megabyte outputs can saturate the network before the CPUs.
 
 ### Decision rule: which Java build lever first
 
@@ -194,7 +187,7 @@ flowchart LR
 
 - **Partition the queue** by independent zones of the dependency graph, so that a failure in one service does not stall unrelated services. Shopify's queue partitioning by monorepo zone has been described by its vendor, but the customer page could not be retrieved in our verification pass (unconfirmed).
 - **Serialize hot files.** Lockfiles, dependency manifests, shared schema migrations and generated code registries should be modified only by one designated work unit at a time. KB-0002 lists these as the classic collision points.
-- **Require evidence to enter the queue.** The PR carries the CI run ID, the test-file diff (expected empty for implementer agents), and coverage delta. Chapter 6 covers why.
+- **Require evidence to enter the queue.** The PR carries the CI run ID, the test-file diff (expected empty for implementer agents), and coverage delta. Chapter 6 (*Control signals*) covers why.
 - **Measure mainline green rate daily.** If it falls below 90% for a week, stop increasing agent concurrency (Section 8.2).
 
 ## 8.6 Per-agent environments
@@ -224,7 +217,7 @@ Harness hygiene matters as much as isolation. The C-compiler run used terse cons
 
 ## 8.7 Shared stores and lease-based garbage collection
 
-A hundred agents with a hundred worktrees and a hundred private caches will exhaust disk long before they exhaust CPU. A hundred agents sharing one cache with no retention policy will either fill the disk or, if a naive LRU evicts aggressively, delete artifacts that a live agent is about to need. The author's earlier analysis (KB-0002) evaluated a public proposal for a central "build server" for parallel agents and concluded that the problem is real and amplified by agents, but that the solution is not new. The literature review for this book checked that analysis and corrected parts of it. This section presents the corrected design.
+A hundred agents with a hundred private caches exhaust disk long before CPU. A hundred agents sharing one cache with no retention policy either fill the disk or, under a naive LRU, lose artifacts a live agent is about to need. The author's earlier analysis (KB-0002) evaluated a public proposal for a central "build server" for parallel agents: the problem is real and amplified by agents, but the solution is not new. This section presents that design as corrected by the literature review.
 
 ### The concepts already exist
 
@@ -240,9 +233,9 @@ What existing tools lack is **retention by reference**: keeping an artifact beca
 
 ### Corrections from the review
 
-The literature review (Appendix A) changed three things in KB-0002, and the design below reflects them.
+The literature review (Appendix A) changed three things in KB-0002:
 
-1. **In-flight deduplication is not wholly missing.** KB-0002 listed it as a gap: twenty agents that miss the cache at the same moment all build the same thing. BuildBuddy's remote executor reportedly merges identical in-flight actions ([BuildBuddy blog](https://www.buildbuddy.io/blog/tags/engineering); B vendor, not re-checked). The real gap is narrower: **agent-aware brokering for local, multi-worktree JVM builds**, where no remote executor is in the path.
+1. **In-flight deduplication is not wholly missing.** KB-0002 listed it as a gap (twenty agents that miss the cache at once all build the same thing), but BuildBuddy's remote executor reportedly merges identical in-flight actions ([BuildBuddy blog](https://www.buildbuddy.io/blog/tags/engineering); B vendor, not re-checked). The real gap is narrower: **agent-aware brokering for local, multi-worktree JVM builds**, where no remote executor is in the path.
 2. **The Rust tools are not what KB-0002 implied.** mbx is a daemon-less, content-addressed Rust build cache whose keys contain no checkout-specific absolute paths, so one worktree's build warms its siblings ([jdx.dev, Sep 2026](https://jdx.dev/posts/2026-09-05-introducing-mr-boxington?a=1); B, not re-checked). cargo-hauler *coordinates* builds across concurrent agent sessions: it refuses `cargo clean` while builds are in flight, turns long builds into tickets agents wait on, and holds an agent's turn until its build lands. It does not share artifacts ([cargo-hauler README](https://cdn.jsdelivr.net/npm/cargo-hauler@0.14.1/README.md); B, not re-checked). A third tool named in KB-0002, "mitts", could not be found and should be treated as unconfirmed.
 3. **No JVM equivalent exists.** As of December 2026 there is no Gradle or Maven analogue of cargo-hauler and no benchmark of a shared JVM cache across agent worktrees. The proposal's "80% savings in compile time and disk" remains a D-grade claim that depends entirely on hit rate.
 
@@ -305,13 +298,13 @@ Build the broker and lease registry only when the cheap fixes stop working (thre
 
 ## 8.8 Resource budgets and the dedicated infrastructure team
 
-Resource budgets are governance applied to machines. The same logic that caps an agent's tokens (Chapter 7) caps its builds. A factory needs budgets at three levels:
+Resource budgets are governance applied to machines. The same logic that caps an agent's tokens (Chapter 7, *Coordination economics*) caps its builds. A factory needs budgets at three levels:
 
 - **Per agent:** maximum concurrent builds (usually one), maximum full-suite runs per hour, and a CPU-minute budget per work unit. An agent that triggers a heavy pipeline twenty times an hour to fix one dependency, a pattern described in practitioner essays ([Substack essay](https://shivsagarrr.substack.com/p/the-agentic-bottleneck-why-ai-coding); D), should hit a wall and escalate rather than keep spending.
 - **Per host:** maximum JVMs, memory reserved for the operating system and the broker, and disk quotas per worktree.
 - **Per pipeline:** runner-minutes per day per team or per migration wave, reported next to merged-change counts so that cost per verified change is visible.
 
-Shopify's phrase "the build cache became a product" implies an owner. The infrastructure described in this chapter (caches, selection, queues, brokers, environments, budgets) is a platform with users, SLOs and an on-call rotation. It needs a dedicated team, sized before the factory scales, and that team's first deliverable is the sizing worksheet in Section 8.2 with real numbers. Chapter 13 discusses the role.
+Shopify's phrase "the build cache became a product" implies an owner. The infrastructure described in this chapter (caches, selection, queues, brokers, environments, budgets) is a platform with users, SLOs and an on-call rotation. It needs a dedicated team, sized before the factory scales, and that team's first deliverable is the sizing worksheet in Section 8.2 with real numbers. Chapter 13 (*Organizing the team*) discusses the role.
 
 ## Playbook
 
@@ -367,7 +360,6 @@ Use this checklist before raising agent concurrency past a pilot.
 - Gradle, Performance guide (9.9.0): https://docs.gradle.org/9.9.0/userguide/performance.html
 - Gradle, Build cache: https://docs.gradle.org/current/userguide/build_cache.html
 - Gradle, Build cache concepts (path sensitivity and relocatability): https://docs.gradle.org/current/userguide/build_cache_concepts.html
-- Gradle, Configuration cache: https://docs.gradle.org/current/userguide/configuration_cache.html
 - Develocity, Predictive Test Selection user manual (2026.2): https://docs.gradle.com/develocity/2026.2/using-develocity/predictive-test-selection/
 - Gradle, Predictive Test Selection product page: https://gradle.com/develocity/product/predictive-test-selection/
 - Gradle, Netflix customer story (vendor-reported): https://gradle.com/customers/story/netflix
