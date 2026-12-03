@@ -61,9 +61,9 @@ Cursor's third design is the one it kept:
 
 Two further details matter for architecture. Cursor built an **integrator** role for quality control and conflict resolution and then removed it, because "it created more bottlenecks than it solved." Workers resolved their own conflicts, and hundreds of them pushed "to the same branch with minimal conflicts." And "we still need periodic fresh starts to combat drift and tunnel vision"; agents "occasionally run for far too long" ([B](https://cursor.com/blog/scaling-agents)).
 
-Cursor also chose different models for different roles. As of January 2026 it found GPT-5.2 "much better at extended autonomous work", Opus 4.5 inclined to "stop earlier and take shortcuts", and GPT-5.2 a better planner than GPT-5.1-Codex. Treat these as dated observations, not rankings. The durable point is that planner, worker and judge are different jobs, and they may warrant different models (Chapter 7 covers the cost side).
+Cursor also chose different models for different roles. As of January 2026 it found GPT-5.2 "much better at extended autonomous work", Opus 4.5 inclined to "stop earlier and take shortcuts", and GPT-5.2 a better planner than GPT-5.1-Codex. Treat these as dated observations, not rankings. The durable point is that planner, worker and judge are different jobs, and they may warrant different models (Chapter 7, *Coordination economics*, covers the cost side).
 
-The output was over a million lines for a browser in close to a week, but output volume is not quality: the browser's CI was failing at announcement, and an in-place Solid→React migration "still needs careful review" (Chapter 2 has the case details).
+The output was over a million lines for a browser in close to a week, but output volume is not quality: the browser's CI was failing at announcement, and an in-place Solid→React migration "still needs careful review" (Chapter 2, *The field so far*, has the case details).
 
 ### No orchestrator at all: lock files and a shared upstream
 
@@ -127,9 +127,9 @@ The legacy system is its own reference implementation. The same trick applies (D
 - **Service level.** Route a random subset of endpoints, or of request types, through the new implementation and the rest through the legacy one. Each agent owns the failures on its subset.
 - **Module level.** In a monolith, build with most modules from the legacy artefacts and a chosen subset from the migrated code. A failing integration test then points at a small set of modules with a single owner.
 - **Batch level.** For batch jobs, run legacy and new jobs on the same input partition and diff outputs per partition. Each partition is a work unit.
-- **Pairs that fail together.** When two slices only fail in combination, isolate the pair by delta debugging and assign it to *one* writer.
+- **Pairs that fail together.** When two work units only fail in combination, isolate the pair by delta debugging and assign it to *one* writer.
 
-Chapter 9 covers the differential harnesses themselves. The architectural point is that these harnesses are what make parallelism possible at all.
+Chapter 9, *Verification and equivalence*, covers the differential harnesses themselves. The architectural point is that these harnesses are what make parallelism possible at all.
 
 ### Supporting evidence on decomposition
 
@@ -176,7 +176,7 @@ budget:
 exit_options: [done_with_evidence, spec_conflict_flag_for_human, blocked]
 ```
 
-Three fields carry most of the weight. `writer` enforces the single-writer rule. `verdict` names a signal that exists *before* the unit starts; if no such signal exists, the unit is not ready to be issued. `exit_options` gives the agent a legitimate way to say "this cannot be done as specified", which Chapter 6 shows sharply reduces cheating.
+Three fields carry most of the weight. `writer` enforces the single-writer rule. `verdict` names a signal that exists *before* the unit starts; if no such signal exists, the unit is not ready to be issued. `exit_options` gives the agent a legitimate way to say "this cannot be done as specified", which Chapter 6, *Control signals*, shows sharply reduces cheating.
 
 ### Diagram: the life of a work unit
 
@@ -212,7 +212,7 @@ The evidence supports the following rules. The thresholds are our proposals (D) 
 The single-writer rule needs physical isolation to hold. The public runs and vendor guidance converge on the following (as of December 2026):
 
 - **One checkout per writer.** Claude Code's documentation recommends running parallel sessions in git worktrees "so concurrent edits don't collide. … Each git worktree is a separate checkout on its own branch" ([B](https://code.claude.com/docs/en/common-workflows)). The C-compiler run went further: separate container, separate clone, merge-back through a shared upstream. Bun gave each shard its own worktree.
-- **One sandbox per writer.** Separate ports, databases, temporary directories and, where possible, containers. Shopify found that "just three or four [agentic] workflows were enough to max out a laptop" and built per-session remote environments ([B](https://shopify.engineering/remote-dev)). Chapter 8 covers shared build caches across worktrees, which is where JVM builds hurt most.
+- **One sandbox per writer.** Separate ports, databases, temporary directories and, where possible, containers. Shopify found that "just three or four [agentic] workflows were enough to max out a laptop" and built per-session remote environments ([B](https://shopify.engineering/remote-dev)). Chapter 8, *The infrastructure bottleneck*, covers shared build caches across worktrees, which is where JVM builds hurt most.
 - **A restricted command set.** Bun restricted git commands after agents clobbered each other with `stash` and `reset`. In the C-compiler run one agent ran `pkill -9 bash` and killed its own loop. Deny destructive commands (history rewrites, force pushes, process kills outside the sandbox) by policy, not by prompt.
 - **Serialised hot files.** Lockfiles, root build files, shared database migration directories and generated API clients are touched by many units. Route edits to them through a single owner or a merge-queue step rather than letting every writer change them.
 - **Fresh sessions with written state.** The C-compiler agents started a new session per task and kept state in README and progress files. Cursor's judge started each cycle fresh. Long-lived contexts drift; written state survives a restart and can be audited.
@@ -288,7 +288,7 @@ Read the diagram by its arrows. Information flows *into* writers only through th
 | Module analyst | Legacy code, logs, schemas, traffic samples | Specs, characterization tests (reviewed), verdict config | What the legacy code *does* | Behaviour looks like a bug, not a contract |
 | Interface owner | Specs, cross-service calls | Interface documents, mapping documents | Contracts and idiom mappings | A change affects another team's consumers |
 | Implementer | Its unit, frozen interfaces, mapping docs | Code in its write scope only | Local implementation | Spec conflict; attempt budget spent |
-| Equivalence tester | Legacy build, specs | Oracle (protected tree) | Whether the oracle is strong enough (Chapters 4 and 9) | Oracle fails on legacy; mutation score too low |
+| Equivalence tester | Legacy build, specs | Oracle (protected tree) | Whether the oracle is strong enough (Chapter 4, *Recovering intent*; Chapter 9) | Oracle fails on legacy; mutation score too low |
 | Reviewer ×2 | Diff, unit, evidence — *not* the implementer's transcript | Review verdict | Accept / reject with reasons | Disagreement between reviewers |
 | Judge | Evidence, CI results, held-out results, reviews | Unit state | Done / not done | Evidence missing or contradictory |
 | Janitors | Merged code | Small cleanup units (via planner) | Deduplication, docs, performance | — |
@@ -299,7 +299,7 @@ The janitor row follows the C-compiler run. In a migration, duplicated helpers a
 
 ## 5.8 Keep the orchestration thin: harness half-life
 
-Architecture built around today's model weaknesses has a short half-life. Yegge wrote that "Gas Town fell apart at the seams with Opus 4.7" because of a "'just two more things' tic", adding that "it had other problems, too" ([B](https://simonwillison.net/2026/Aug/4/), 4 August 2026), and Anthropic removed over 80% of Claude Code's system prompt for its Claude 5-generation models ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), 24 July 2026). Chapter 14 covers the absorption record and how to qualify a new model. The architectural consequence (D) is to separate the factory into layers with different expected lifetimes:
+Architecture built around today's model weaknesses has a short half-life. Yegge wrote that "Gas Town fell apart at the seams with Opus 4.7" because of a "'just two more things' tic", adding that "it had other problems, too" ([B](https://simonwillison.net/2026/Aug/4/), 4 August 2026), and Anthropic removed over 80% of Claude Code's system prompt for its Claude 5-generation models ([B](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), 24 July 2026). Chapter 14, *When the harness dissolves into the model*, covers the absorption record and how to qualify a new model. The architectural consequence (D) is to separate the factory into layers with different expected lifetimes:
 
 - **Long-lived:** the oracle, the work-unit schema, the evidence contract, isolation and build infrastructure, the merge queue, the role charters. These encode your system's truth and your risk policy. A better model does not make them obsolete.
 - **Short-lived:** prompts, planning heuristics, decomposition hints, retry strategies, model-specific workarounds. Expect to rewrite them at each model generation, and keep a regression suite of representative units so that you can tell whether a model upgrade broke the factory before it reaches production.

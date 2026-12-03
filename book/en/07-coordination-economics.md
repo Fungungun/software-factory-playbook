@@ -1,4 +1,4 @@
-<!-- status: draft | generated 2026-12-02 | needs author review -->
+<!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 7. Coordination economics
 
@@ -24,7 +24,7 @@ Three large runs published enough to see the cost shape (Table 7.1). All figures
 | Run | Tokens | Cost | Output | Derived ratios (D, computed here) |
 |---|---|---|---|---|
 | Anthropic C compiler, Feb 2026 ([B](https://www.anthropic.com/engineering/building-c-compiler)) | ~2B input, 140M output | Just under $20,000 | ~100k lines of Rust; 16 agents; ~2,000 sessions; 2 weeks | Input:output ≈ 14:1; ≈ $10 per session; ≈ $0.20 per line; ≈ $625 per agent-week |
-| Bun Zig→Rust, May 2026 ([B](https://bun.com/blog/bun-in-rust)) | 5.9B uncached input, 72B cached reads, 690M output | ~$165,000 | 535,496 lines of Zig → ~780k lines of Rust in 11 days | Input:output ≈ 113:1; cached share of input ≈ 92%; ≈ $0.31 per source line |
+| Bun Zig→Rust, May–Jul 2026 ([B](https://bun.com/blog/bun-in-rust)) | 5.9B uncached input, 72B cached reads, 690M output | ~$165,000 | 535,496 lines of Zig → ~780k lines of Rust in 11 days | Input:output ≈ 113:1; cached share of input ≈ 92%; ≈ $0.31 per source line |
 | GitHub Copilot runtime TS→Rust, Sep 2026 ([B](https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)) | ~136.3B total; 96.22% prompt-cache hit rate | ~$120,000 | 832,378 lines of production Rust over ~14.5 weeks | ≈ $0.14 per line |
 
 For a smaller, older reference point, Syzygy ported Zopfli (~3,000 lines of C) to safe Rust for about $2,500 with late-2024 models, about $0.83 per line ([B](https://arxiv.org/abs/2412.14234)).
@@ -68,7 +68,7 @@ A naive extrapolation to a 5M-line port gives roughly **$0.7–1.6M in tokens** 
 - building the oracle: characterization suites, differential harnesses, data reconciliation (Chapter 9);
 - build and CI capacity: Anthropic's CI job volume rose **25×** in six months ([B](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic)) (Chapter 8);
 - human review, which the Bun and GitHub reports either do not cost or cost only as the lead engineer's time (about three developer-weeks for GitHub's port, plus a supporting team);
-- stabilisation after merge (Bun's release came months after its 11-day merge);
+- stabilisation after merge (Bun's first Rust release came about three months after its 11-day merge);
 - the size penalty: on RepoMod-Bench, agent success fell from 91.3% on repositories under 10K lines to 15.3% above 50K ([B](https://arxiv.org/abs/2602.22518)). Lower success means more attempts and more rework per verified line.
 
 ### Per developer-day
@@ -136,7 +136,7 @@ A variance decomposition of SWE-bench Pro V2 found that the task explained 32% o
 
 Epoch AI found that the price to reach a fixed level of performance fell by **9× to 900× per year** across six benchmarks, with a **median of 50× per year**; the fastest drops were the most recent, which makes their persistence less certain ([B](https://epoch.ai/data-insights/llm-inference-price-trends), 12 March 2025). GPT-4-level performance on one benchmark became about 40× cheaper per year.
 
-Yegge argues the opposite from the user's side: "Inference costs are not dropping the way that they should," and tokens are the next 18 months' constraint ([B](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt) quote, D as forecast). Both can be true. The price of a *fixed* capability falls fast, but factories always run the *newest* capability, and they use more tokens per task as harnesses allow longer runs.
+Yegge argues the opposite from the user's side: "Inference costs are not dropping the way that they should," and tokens are the next 18 months' constraint ([B quote, D forecast](https://softwareengineeringdaily.com/wp-content/uploads/2026/11/SED1980-Steve-Yegge-2026.txt)). Both can be true. The price of a *fixed* capability falls fast, but factories always run the *newest* capability, and they use more tokens per task as harnesses allow longer runs.
 
 Budgeting rules that follow (D):
 
@@ -179,9 +179,9 @@ The clearest public failure of factory governance comes from Yegge's account of 
 
 Read in token terms, the second and third steps are the expensive ones. Every token spent producing the rolled-back features bought negative value: the work had to be undone, and undoing it cost more tokens and human time. **Rollback is rework, and rework is the largest hidden line in a factory's bill** (D).
 
-The same pattern shows up in industry telemetry. Faros reported that across 10,000+ developers in 2025, high-AI-adoption teams merged **98% more PRs** while PR review time rose **91%** ([B](https://www.faros.ai/blog/ai-productivity-paradox-report-2025), vendor telemetry). By April 2026, median time in review was up **441.5%** and incidents per PR up 242.7% ([B](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)). By September 2026, the rise in PRs merged with no review had grown to **76.3%** (a relative rise, not a share) and time in QA was up 300.6% ([B](https://www.faros.ai/blog/ai-speed-trap-takeaways)). Shopify's CEO put the social version in one line: "The failure case now of lazy work is not lack of output, it's actually over output" ([B](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/)). Google throttled its JUnit change generation so that reviewers were not overwhelmed ([B](https://arxiv.org/abs/2501.06972)).
+Industry telemetry shows the flood side at scale: median time in review up **441.5%** by April 2026 across Faros's customers ([B](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways), vendor telemetry). Chapter 10 treats the review-overload evidence in full.
 
-No peer-reviewed, control-theoretic treatment of factory governance was found as of December 2026. The diagram below is our model (D) of the loop and of where the two controls in the next sections act.
+No peer-reviewed, control-theoretic treatment of factory governance was found as of December 2026. The diagram below is our model (D) of the loop and of where the two controls in the next sections, a rule budget and a pace gate, act.
 
 ```mermaid
 flowchart LR
@@ -200,7 +200,7 @@ The two failure states of the oscillation map onto the two feedback edges. Too m
 
 ### Rules on a budget
 
-The reader's earlier notes proposed treating factory rules like a budgeted resource. A concrete version (D, thresholds are proposals):
+The working notes behind this book proposed treating factory rules like a budgeted resource. A concrete version (D, thresholds are proposals):
 
 - **Cap the active rule set.** Start with a hard cap (for example, 25 rules for the factory and 10 per role). Yegge's factory locked at 400–600 and restarted at 14; the right number is far nearer the second.
 - **Every rule has an owner, an origin and an expiry.** Origin is the incident or post-mortem that created it. Default expiry is 90 days; renewal requires evidence that the rule fired and prevented a real defect in the period.
@@ -210,15 +210,7 @@ The reader's earlier notes proposed treating factory rules like a budgeted resou
 
 ### Pace gates
 
-A pace gate limits how much the factory generates to what the downstream stations can verify and absorb. Little's law gives the arithmetic: work in progress equals throughput times time in system. If reviewers can sign off R Tier-2 units a day, any generation rate above R grows the queue without bound, and queue age is what turns into stale, conflicting, rolled-back work (D).
-
-Pace-gate rules (D, thresholds are proposals):
-
-1. **Measure review capacity per tier** over a rolling two-week window: verified units per day, by tier.
-2. **Cap issuance at about 80% of measured capacity** for tiers that require human sign-off, leaving slack for rework and flags.
-3. **Stop issuing new units in a tier when the queue exceeds two days of capacity** or the oldest item exceeds a set age (for example, three working days). Planners switch agents to readers' work: analysis, oracle strengthening, janitor units.
-4. **Gate scope, not only volume.** New features or behaviour changes not in the migration plan go to a human decision before any agent works on them. Yegge's rollback was overproduction of *features*; a migration factory's equivalent is "improvements" nobody asked for.
-5. **Use observers first.** The reader's earlier notes, following Yegge, propose that the first agents on a new factory be read-only "technical program manager" agents that track, report and suggest. They cost little and produce the capacity measurements the pace gate needs.
+The second control is a **pace gate**: a cap on agent output tied to measured human review capacity. Little's law gives the arithmetic: work in progress equals throughput times time in system, so if reviewers can sign off R Tier-2 units a day, any generation rate above R grows the queue without bound, and queue age is what turns into stale, conflicting, rolled-back work (D). Chapter 10, *Humans in the loop*, gives the procedure (measure review capacity per tier, admit at about 0.8× capacity, stop issuing when the queue exceeds about two days of capacity). Two additions matter for the bill. Gate *scope* as well as volume: features or behaviour changes not in the migration plan go to a human decision before any agent works on them, because Yegge's rollback was overproduction of features and a migration factory's equivalent is "improvements" nobody asked for. And start with read-only observer agents that track, report and suggest; they cost little and produce the capacity measurements the gate needs (Chapter 13, *Organizing the team*).
 
 > [AUTHOR NOTE: describe how agent output was paced against review capacity in your own large Java modernization, and what happened when it was not, anonymized]
 
@@ -226,7 +218,7 @@ Pace-gate rules (D, thresholds are proposals):
 
 ### Why a new metric
 
-Lines of code, PR counts and "percentage of code written by AI" all reward volume, and Section 7.5 shows that volume is where factories fail. The reader's earlier notes asked whether a public benchmark for "tokens per merged change" exists. **None was found** as of December 2026; the closest public data points are the runs in Table 7.1. We propose a stricter version that counts only changes that passed verification and survived.
+Lines of code, PR counts and "percentage of code written by AI" all reward volume, and Section 7.5 shows that volume is where factories fail. The working notes behind this book asked whether a public benchmark for "tokens per merged change" exists. **None was found** as of December 2026; the closest public data points are the runs in Table 7.1. We propose a stricter version that counts only changes that passed verification and survived.
 
 ### Definition
 
@@ -324,12 +316,8 @@ The lesson of the example is in the last row. For a legacy modernization, the to
 - Cognition, "Don't Build Multi-Agents", 12 Jun 2025 — https://cognition.ai/blog/dont-build-multi-agents
 - Cursor, "Scaling long-running autonomous coding", 14 Jan 2026 — https://cursor.com/blog/scaling-agents
 - Epoch AI, "LLM inference price trends", 12 Mar 2025 — https://epoch.ai/data-insights/llm-inference-price-trends
-- Faros AI, "AI Productivity Paradox Report 2025" — https://www.faros.ai/blog/ai-productivity-paradox-report-2025
 - Faros AI, "AI Acceleration Whiplash" takeaways, 12 Apr 2026 — https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways
-- Faros AI, "The Speed Trap" takeaways, 18 Sep 2026 — https://www.faros.ai/blog/ai-speed-trap-takeaways
 - GitHub Blog, "Migrating the GitHub Copilot runtime to Rust using Copilot", Sep 2026 — https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/
-- Google, experience report on LLM-assisted internal code migrations, arXiv 2501.06972 — https://arxiv.org/abs/2501.06972
-- Lütke on The Knowledge Project, transcript, Sep 2026 — https://fs.blog/knowledge-project-podcast/tobi-lutke-3/
 - METR, "We are Changing our Developer Productivity Experiment Design", 24 Feb 2026 — https://metr.org/blog/2026-02-24-uplift-update/
 - RepoMod-Bench, arXiv 2602.22518 — https://arxiv.org/abs/2602.22518
 - Scaffold variance decomposition on SWE-bench Pro V2, arXiv 2610.24206 — https://arxiv.org/abs/2610.24206
