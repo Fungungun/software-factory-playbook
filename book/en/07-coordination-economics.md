@@ -48,7 +48,7 @@ Putting the public evidence together, coordination tokens go to five places (D, 
 1. **Duplicated context loading.** Every fresh worker re-reads the repository, the specs and the progress notes. This is the bulk of the 14:1 and 113:1 ratios.
 2. **Re-running tests and reading their output.** Verbose test logs land in context. The C-compiler team found agents spending hours on full test runs and polluting context with output.
 3. **Merge-conflict resolution.** Frequent in the C-compiler run; resolved by agents, at a token cost.
-4. **Planning and judging cycles.** Planners re-read state to issue units; judges re-read evidence. These are the price of the hierarchy that Chapter 5 recommends, and usually worth it.
+4. **Planning and judging cycles.** Planners re-read state to issue units; judges re-read evidence. These are the price of the hierarchy that Chapter 5, *Factory architecture*, recommends, and usually worth it.
 5. **Wasted work from collisions.** Sixteen agents on the same kernel bug, or twenty agents waiting on a lock with the throughput of two or three ([B](https://cursor.com/blog/scaling-agents)). Tokens spent on work that is then overwritten or discarded.
 
 Add a sixth category the bills do not show: **rework from rejected or rolled-back output**. Tokens spent on a unit that fails verification, or that merges and is later reverted, buy nothing. Section 7.5 shows that this category can dwarf the others when governance fails.
@@ -65,8 +65,8 @@ From Table 7.1, public large runs cost roughly **$0.14–0.31 per line** of migr
 
 A naive extrapolation to a 5M-line port gives roughly **$0.7–1.6M in tokens** (D). That figure excludes:
 
-- building the oracle: characterization suites, differential harnesses, data reconciliation (Chapter 9);
-- build and CI capacity: Anthropic's CI job volume rose **25×** in six months ([B](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic)) (Chapter 8);
+- building the oracle: characterization suites, differential harnesses, data reconciliation (Chapter 9, *Verification and equivalence*);
+- build and CI capacity: Anthropic's CI job volume rose **25×** in six months ([B](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic)) (Chapter 8, *The infrastructure bottleneck*);
 - human review, which the Bun and GitHub reports either do not cost or cost only as the lead engineer's time (about three developer-weeks for GitHub's port, plus a supporting team);
 - stabilisation after merge (Bun's first Rust release came about three months after its 11-day merge);
 - the size penalty: on RepoMod-Bench, agent success fell from 91.3% on repositories under 10K lines to 15.3% above 50K ([B](https://arxiv.org/abs/2602.22518)). Lower success means more attempts and more rework per verified line.
@@ -164,7 +164,7 @@ Decision rule (D):
 |---|---|
 | Who works on what | Work ledger with leased claims (Chapter 5) |
 | What was decided about an interface or idiom | Versioned document owned by the interface owner |
-| What a unit produced and why it is done | Evidence bundle (Chapter 6) |
+| What a unit produced and why it is done | Evidence bundle (Chapter 6, *Control signals*) |
 | Urgent stop or reprioritisation | Planner changes unit states; no broadcast to workers |
 | Free-form agent-to-agent chat | Avoid. If needed, budget it (messages per agent per day) |
 
@@ -179,7 +179,7 @@ The clearest public failure of factory governance comes from Yegge's account of 
 
 Read in token terms, the second and third steps are the expensive ones. Every token spent producing the rolled-back features bought negative value: the work had to be undone, and undoing it cost more tokens and human time. **Rollback is rework, and rework is the largest hidden line in a factory's bill** (D).
 
-Industry telemetry shows the flood side at scale: median time in review up **441.5%** by April 2026 across Faros's customers ([B](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways), vendor telemetry). Chapter 10 treats the review-overload evidence in full.
+Industry telemetry shows the flood side at scale: median time in review up **441.5%** by April 2026 across Faros's customers ([B](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways), vendor telemetry). Chapter 10, *Humans in the loop*, treats the review-overload evidence in full.
 
 No peer-reviewed, control-theoretic treatment of factory governance was found as of December 2026. The diagram below is our model (D) of the loop and of where the two controls in the next sections, a rule budget and a pace gate, act.
 
@@ -210,7 +210,7 @@ The working notes behind this book proposed treating factory rules like a budget
 
 ### Pace gates
 
-The second control is a **pace gate**: a cap on agent output tied to measured human review capacity. Little's law gives the arithmetic: work in progress equals throughput times time in system, so if reviewers can sign off R Tier-2 units a day, any generation rate above R grows the queue without bound, and queue age is what turns into stale, conflicting, rolled-back work (D). Chapter 10, *Humans in the loop*, gives the procedure (measure review capacity per tier, admit at about 0.8× capacity, stop issuing when the queue exceeds about two days of capacity). Two additions matter for the bill. Gate *scope* as well as volume: features or behaviour changes not in the migration plan go to a human decision before any agent works on them, because Yegge's rollback was overproduction of features and a migration factory's equivalent is "improvements" nobody asked for. And start with read-only observer agents that track, report and suggest; they cost little and produce the capacity measurements the gate needs (Chapter 13, *Organizing the team*).
+The second control is a **pace gate**: a cap on agent output tied to measured human review capacity. Little's law gives the arithmetic: work in progress equals throughput times time in system, so if reviewers can sign off R Tier-2 units a day, any generation rate above R grows the queue without bound, and queue age is what turns into stale, conflicting, rolled-back work (D). Chapter 10 gives the procedure (measure review capacity per tier, admit at about 0.8× capacity, stop issuing when the queue exceeds about two days of capacity). Two additions matter for the bill. Gate *scope* as well as volume: features or behaviour changes not in the migration plan go to a human decision before any agent works on them, because Yegge's rollback was overproduction of features and a migration factory's equivalent is "improvements" nobody asked for. And start with read-only observer agents that track, report and suggest; they cost little and produce the capacity measurements the gate needs (Chapter 13, *Organizing the team*).
 
 > [AUTHOR NOTE: describe how agent output was paced against review capacity in your own large Java modernization, and what happened when it was not, anonymized]
 
@@ -266,7 +266,7 @@ A worked example shows how the pieces combine. Every number below is an assumpti
 | Token total | | ≈ $0.4–0.9M |
 | Not included | Oracle construction, CI capacity (Chapter 8), human review and flag handling, stabilisation | Usually larger than the token total |
 
-The lesson of the example is in the last row. For a legacy modernization, the token bill is likely to be the smallest of the major costs, and the one that falls fastest. Chapter 12 builds the full cost model.
+The lesson of the example is in the last row. For a legacy modernization, the token bill is likely to be the smallest of the major costs, and the one that falls fastest. Chapter 12, *The economics*, builds the full cost model.
 
 > [AUTHOR NOTE: if appropriate, compare the order of magnitude of this estimate with your own experience of token versus human and infrastructure costs on a large Java modernization, anonymized and without exact figures]
 
