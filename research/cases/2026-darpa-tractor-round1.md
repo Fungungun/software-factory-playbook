@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-darpa-tractor-round1.zh-CN.md) <!-- lang-switch -->
+
 # DARPA TRACTOR: first independent evaluation of C → Rust translators (Round 1)
 
 Verification status: Round 1 report, MIT LL benchmark page and DARPA programme page checked 2026-12-02 (notes file 01, Q3). Companion: the independent re-test of academic LLM C→Rust tools (arXiv 2611.23839), also checked against full text.

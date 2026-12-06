@@ -1,3 +1,5 @@
+**English** · [简体中文](2025-google-llm-migrations.zh-CN.md) <!-- lang-switch -->
+
 # Google: LLM-assisted internal code migrations (int32→int64 IDs, JUnit3→4, Joda-Time→java.time, 39-migration study)
 
 Verification status: both arXiv papers read in full (HTML) on 2026-12-02 (notes file 02, Q2; Verification log rows 1–5). TF→JAX paper results not retrieved.

@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-uber-agentic-sdlc-software-factory.zh-CN.md) <!-- lang-switch -->
+
 # Uber: "Agentic SDLC" and the in-house software factory (250+ automated migrations, ~9M LOC)
 
 Verification status: AI Engineer talk page read 2026-12-02 (notes file 02, Q6; Verification log row 40). Pragmatic Engineer (paywalled), uReview blog and ZenML summaries not verified. CI papers from notes file 04 verified against arXiv.

@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-shopify-factories-lutke.zh-CN.md) <!-- lang-switch -->
+
 # Shopify / Tobi Lütke: "factories", River, verification engineering, Ruby→Rust storefront renderer
 
 Verification status: Senra and Knowledge Project transcripts and the Vercel Ship 2026 recap read 2026-12-02 (notes file 02, Q4; Verification log rows 11–19). Shopify Engineering infra posts verified (notes file 04, B1–B2). Several widely shared "Lütke figures" from AI-generated summary sites were **wrong** — see "Corrections" below.
@@ -22,10 +24,10 @@ Verification status: Senra and Knowledge Project transcripts and the Vercel Ship
 
 | Figure | Type | Source (date) | Grade |
 |---|---|---|---|
-| "Almost all engineering at Shopify now is happening through these things called factories" | Claimed | [Senra, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
-| Repo system rewrite: "That was a weekend project, not a multi-year rewrite"; Lütke adds "rewrote… is a figurative term… not to be taken literally"; in production; "thousands and thousands of engineers" commit into it | Claimed (anecdote, no scope/LOC/tests) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
-| Merging PRs "at a rate which is like, I don't know, 10 to 100 times higher than… at any other point" | Estimated (hedged; merge **rate**, not speed) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) || B |
-| River: "up to about 50% of pull requests" created "out of conversations in our common company chat" ("I want to say…") | Estimated (hedged CEO figure) | [Knowledge Project, ~Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/) || B |
+| "Almost all engineering at Shopify now is happening through these things called factories" | Claimed | [Senra, 22 Nov 2026](https://www.davidsenra.com/episode/tobi-lutke-2) | B |
+| Repo system rewrite: "That was a weekend project, not a multi-year rewrite"; Lütke adds "rewrote… is a figurative term… not to be taken literally"; in production; "thousands and thousands of engineers" commit into it | Claimed (anecdote, no scope/LOC/tests) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | B |
+| Merging PRs "at a rate which is like, I don't know, 10 to 100 times higher than… at any other point" | Estimated (hedged; merge **rate**, not speed) | [Senra](https://www.davidsenra.com/episode/tobi-lutke-2) | B |
+| River: "up to about 50% of pull requests" created "out of conversations in our common company chat" ("I want to say…") | Estimated (hedged CEO figure) | [Knowledge Project, ~Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/) | B |
 | River "topped the code-deletion leaderboard by a wide margin" at a hackathon | Claimed | [Vercel recap, 15 Oct 2026](https://vercel.com/blog/vercel-ship-2026-recap) | B/C |
 | Storefront renderer being rewritten Ruby → Rust "where we can compare the output byte for byte before switching over" | Claimed (in progress; no metrics) | [Vercel recap](https://vercel.com/blog/vercel-ship-2026-recap) | B/C |
 | Cursor's Arthur Viegers: "Shopify and Amplitude already auto-review and merge 60-70% of low-risk PRs with no developer time" | Claimed by a vendor about its customer | [Vercel recap](https://vercel.com/blog/vercel-ship-2026-recap) | C |

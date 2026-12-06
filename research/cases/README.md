@@ -1,3 +1,5 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Industry cases: AI-driven migrations and "software factories"
 
 One file per case, following the template in `research/README.md` (fields translated to English). Source notes: `research/literature-review/research_notes/AI software factories for legacy modernization/` (02 for most cases; 01 for Meta and TRACTOR; 03 for Cursor and the Anthropic C compiler; 04 for CI load). Primary sources were re-checked on 2026-12-02 unless a file says otherwise. All figures are **[as of 2026-12-02]**.

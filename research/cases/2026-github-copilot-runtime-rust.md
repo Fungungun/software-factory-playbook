@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-github-copilot-runtime-rust.zh-CN.md) <!-- lang-switch -->
+
 # GitHub: Copilot agent runtime, TypeScript → Rust, ported mostly by Copilot agents
 
 Verification status: primary post read 2026-12-02 (notes file 02, Q7; Verification log row 30).

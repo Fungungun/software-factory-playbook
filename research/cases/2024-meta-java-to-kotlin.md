@@ -1,3 +1,5 @@
+**English** · [简体中文](2024-meta-java-to-kotlin.zh-CN.md) <!-- lang-switch -->
+
 # Meta: Android codebase Java → Kotlin with the rule-based "Kotlinator"
 
 Verification status: primary blog verified 2026-12-02 (notes file 01, Q3).

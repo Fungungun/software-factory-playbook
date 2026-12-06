@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-wiz-python-cpp-to-go.zh-CN.md) <!-- lang-switch -->
+
 # Wiz (with Claude Code): pypdf Python → Go and fastText C++ → Go
 
 Verification status: Claude customer page read 2026-12-02 (notes file 02, Q6; Verification log row 38). Page publication date not recorded in the notes; figures are **[as of 2026-12-02]**. File year = year accessed.

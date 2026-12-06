@@ -1,3 +1,5 @@
+**English** · [简体中文](2024-amazon-java-upgrades.zh-CN.md) <!-- lang-switch -->
+
 # Amazon: Java 8/11 → Java 17 upgrades with Amazon Q Developer (plus AWS Transform claims)
 
 Verification status: primary sources checked 2026-12-02 (see `research/literature-review/research_notes/AI software factories for legacy modernization/02_industry_case_studies.md`, Q1 and Verification log rows 8–10). AWS Transform figures were **not** re-fetched.

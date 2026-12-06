@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-stripe-minions-scala-to-java.zh-CN.md) <!-- lang-switch -->
+
 # Stripe: "Minions" one-shot coding agents (1,300+ merged PRs/week) and a Scala → Java migration with Claude Code
 
 Verification status: both Stripe "Minions" posts and the Claude customer page read 2026-12-02 (notes file 02, Q6; Verification log rows 37, 39). Publication dates of these pages were not recorded in the notes; figures are **[as of 2026-12-02]**.

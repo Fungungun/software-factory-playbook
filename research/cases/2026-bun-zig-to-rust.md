@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-bun-zig-to-rust.zh-CN.md) <!-- lang-switch -->
+
 # Bun: Zig → Rust rewrite with ~64 parallel Claude Code agents
 
 Verification status: primary post read in full 2026-12-02 (notes file 02, Q7; Verification log rows 25–29). Anthropic's migration guide read (notes file 04, A1). InfoQ and critiques are secondary.

@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-brex-micronaut-cursor.zh-CN.md) <!-- lang-switch -->
+
 # Brex: Micronaut 3 → 4 across 180 microservices with a self-hosted agent pipeline (plus Cursor's Faire and Navan stories)
 
 Verification status: Brex post, Cursor Faire and Navan pages read 2026-12-02 (notes file 02, Q6; Verification log rows 36, 41).

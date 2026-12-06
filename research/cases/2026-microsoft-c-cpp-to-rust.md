@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-microsoft-c-cpp-to-rust.zh-CN.md) <!-- lang-switch -->
+
 # Microsoft: "eliminate every line of C and C++ by 2030" — goal, walk-back, and the CoreAI modernization programme
 
 Verification status: InfoWorld/The Register relays checked; "Cheap code, precious trust" primary read 2026-12-02 (notes file 02, Q7; Verification log rows 32–34).

@@ -7,7 +7,7 @@
 ## 摘要卡
 
 - **来源：**
-  - Okhravi、Luther、McQuoid、Ogden、Mak、Strega、Burow（MIT Lincoln Laboratory），*First Test & Evaluation Report for TRACTOR C to Rust Translators*，2026 年 10 月 13 日，Distribution A — https://github.com/DARPA-TRACTOR-Program/Reports/blob/main/First_TRACTOR_Evaluation_Report.pdf （链接自 https://www.ll.mit.edu/tractor）
+  - Okhravi、Luther、McQuoid、Ogden、Mak、Strega、Burow（MIT Lincoln Laboratory），*First Test & Evaluation Report for TRACTOR C to Rust Translators*，2026 年 10 月 13 日，Distribution A — https://github.com/DARPA-TRACTOR-Program/Reports/blob/main/First_TRACTOR_Evaluation_Report.pdf （链接自 https://www.ll.mit.edu/tractor ）
   - DARPA 项目页面 — https://www.darpa.mil/research/programs/translating-all-c-to-rust （项目经理现列为 Stephen Kuhn；启动时的项目经理是 Dan Wallach，未重新核对）
   - 基准测试说明：Okhravi et al.，arXiv 2609.25121 — https://arxiv.org/abs/2609.25121 （不含评测结果）
   - 配套：Hassnain et al.，"Re-Testing LLM-Based C-to-Rust Translations Against Their Original C"，arXiv 2611.23839，2026 年 11 月 18 日 — https://arxiv.org/abs/2611.23839

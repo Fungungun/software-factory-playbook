@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-openai-habitat-rust.zh-CN.md) <!-- lang-switch -->
+
 # OpenAI: Habitat online storage service, Python → Rust, by 2 engineers with Codex
 
 Verification status: primary post read 2026-12-02 (notes file 02, Q7; Verification log row 31).

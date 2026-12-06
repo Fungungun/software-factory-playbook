@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-anthropic-linear-ci-load.zh-CN.md) <!-- lang-switch -->
+
 # Anthropic and Linear: agentic coding multiplies CI load (25x jobs in 6 months; test suite ~4x)
 
 Verification status: Anthropic article and Linear post verified 2026-12-02 (notes file 04, B2 and Verification log). Not a migration case — included because CI/test infrastructure is the binding constraint for any factory.

@@ -1,3 +1,5 @@
+**English** · [简体中文](2025-airbnb-enzyme-to-rtl.zh-CN.md) <!-- lang-switch -->
+
 # Airbnb: Enzyme → React Testing Library test migration with an LLM pipeline
 
 Verification status: primary text (airbnb.tech copy) read 2026-12-02; the Medium original returned a block page (notes file 02, Q3; Verification log rows 6–7).

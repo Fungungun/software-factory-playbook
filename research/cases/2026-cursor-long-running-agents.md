@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-cursor-long-running-agents.zh-CN.md) <!-- lang-switch -->
+
 # Cursor: long-running autonomous agents — FastRender browser, Solid→React migration and other runs
 
 Verification status: primary post fetched 2026-12-02; Willison's hands-on check read (notes file 03, Verification log rows 5–6). Follow-up posts confirmed to exist but not read.

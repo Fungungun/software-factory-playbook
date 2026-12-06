@@ -1,3 +1,5 @@
+**English** · [简体中文](2025-nubank-devin-etl-monolith.zh-CN.md) <!-- lang-switch -->
+
 # Nubank (with Cognition's Devin): splitting a 6M+ LOC ETL monolith into sub-modules
 
 Verification status: Devin customer page read 2026-12-02 (notes file 02, Q6; Verification log row 35).

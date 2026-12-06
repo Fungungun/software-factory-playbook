@@ -1,3 +1,5 @@
+**English** · [简体中文](2026-anthropic-c-compiler.zh-CN.md) <!-- lang-switch -->
+
 # Anthropic: a C compiler in Rust built by 16 parallel Claude agents
 
 Verification status: primary page fetched in full (notes file 03, Q on slicing and economics; marked "B [V]").
