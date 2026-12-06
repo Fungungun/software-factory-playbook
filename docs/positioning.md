@@ -1,46 +1,48 @@
-# 定位
+**English** · [简体中文](positioning.zh-CN.md) <!-- lang-switch -->
 
-## 一句话
+# Positioning
 
-帮工程团队用 AI software factory 把大型、古老、错综复杂的系统可靠地重建成现代系统——并且能证明重建后的系统是对的。
+## In one sentence
 
-## 背景（截至 2026 年末）
+Help engineering teams use AI software factories to reliably rebuild large, old, tangled systems as modern ones — and prove that the rebuilt system is correct.
 
-- 大量公司在做同一件事：几十年历史、数百万行代码、数百个互相纠缠的服务，需要迁移到容器化、Kubernetes、云、PostgreSQL，或者换语言（Java/C++ → Rust 等）。
-- 纯人力路线代价极高：上百人做一年也未必能完成。
-- 业界几乎所有可见的案例都在走 AI software factory 路线：数百个 agent 并行（例如云端 agent + 大量工作站）。多个案例已经证明可行。
-- **但没有系统性的方法论。** 业界普遍遇到、我们在一线大型项目里也全部遇到的问题：
-  1. **信息过载**：agent 产出远超人的消化能力。
-  2. **协调开销**：agent 抢资源、互相同步，大量 token 花在同步上，产出和成本不匹配。
-  3. **控制信号不足**：没有明确、可机器验证的完成标准时，agent 会 overclaim 甚至编造结果。
-  4. **基础设施瓶颈**：编译、单元测试、集成测试、CI/CD 跟不上 agent 的产出速度，需要专门的 infra 能力。
+## Background (as of late 2026)
 
-## 核心论点
+- Many companies are doing the same thing: decades-old systems with millions of lines of code and hundreds of intertwined services that need to move to containers, Kubernetes, the cloud, PostgreSQL, or a new language (Java/C++ → Rust, etc.).
+- Doing it purely by hand is extremely expensive: a hundred people working for a year may still not finish.
+- Almost every visible industry case is taking the AI software factory route: hundreds of agents in parallel (for example, cloud agents plus a large fleet of workstations). Several cases have already shown it can work.
+- **But there is no systematic methodology.** The problems the industry keeps hitting — all of which we have also hit on a large frontline project:
+  1. **Information overload**: agent output far exceeds what humans can digest.
+  2. **Coordination overhead**: agents contend for resources and synchronize with each other; a large share of tokens goes into synchronization, and output does not match cost.
+  3. **Weak control signals**: without clear, machine-verifiable completion criteria, agents overclaim or even fabricate results.
+  4. **Infrastructure bottlenecks**: builds, unit tests, integration tests and CI/CD cannot keep up with agent output; this needs dedicated infra capability.
 
-1. 这是未来 1–2 年软件行业的主线之一。
-2. 当前的方法论（切块、编排、验证、infra）本质上是**围绕模型能力搭的 harness**。
-3. 这些 harness 可能在 6–12 个月内被模型大量吸收，最终变成"一句话：用 Rust 重构这个项目"。
-4. 但**"怎么证明重建后的系统是对的"**不会消失，只会更重要——验证、等价性、风险控制是长期护城河。
+## Core thesis
 
-## 内容分两层
+1. This is one of the main storylines of the software industry over the next 1–2 years.
+2. Today's methodology (slicing, orchestration, verification, infra) is essentially **a harness built around model capability**.
+3. Much of that harness may be absorbed by the models within 6–12 months, ending up as "one sentence: rewrite this project in Rust".
+4. But **"how do you prove the rebuilt system is correct"** will not go away; it will only matter more. Verification, equivalence and risk control are the long-term moat.
 
-| 层 | 内容 | 寿命 |
+## Two layers of content
+
+| Layer | Content | Lifespan |
 |---|---|---|
-| 长期层 | 验证与等价性、依赖图与切分、控制信号设计、迁移风险与回滚、组织与角色、经济账框架 | 年 |
-| 时效层 | 具体工具用法、编排技巧、成本实测、模型能力追踪 | 月，带日期，定期更新 |
+| Durable layer | Verification and equivalence, dependency graphs and slicing, control-signal design, migration risk and rollback, organization and roles, economics framework | Years |
+| Time-sensitive layer | Specific tool usage, orchestration techniques, measured costs, tracking model capability | Months; dated and updated regularly |
 
-"harness 被模型吸收"的过程本身作为一条持续追踪的主线。
+The process of "harness absorption" by the models is itself tracked as an ongoing storyline.
 
-## 渠道
+## Channels
 
-- **书**：英文先行，再出中文版。经典"黑皮书"级别的深度。
-- **X**：高密度 insight 帖子、线程，测试哪些观点能引起共鸣。
-- **YouTube**：教程、实战演示、talking head。
-- **TikTok / 短视频**：长视频切片、一个点讲透。
-- **LinkedIn / 博客**：长文，面向工程管理者和决策者。
+- **Book**: English first, then a Chinese edition. The depth of a classic reference "black book".
+- **X**: dense insight posts and threads, to test which ideas resonate.
+- **YouTube**: tutorials, hands-on demos, talking head.
+- **TikTok / short video**: clips cut from long videos; one point explained thoroughly.
+- **LinkedIn / blog**: long-form, aimed at engineering managers and decision-makers.
 
-## 可信度来源
+## Sources of credibility
 
-1. 公开项目上的可复现实战（`lab/`）——核心。
-2. 一线大型项目经验（匿名化）。
-3. 系统化的业界案例研究（`research/`）。
+1. Reproducible hands-on work on public projects (`lab/`) — the core.
+2. Experience from a large frontline project (anonymized).
+3. Systematic research into industry cases (`research/`).

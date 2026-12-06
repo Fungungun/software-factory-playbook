@@ -1,55 +1,57 @@
-# KB-0002：Shared Builds and Dependency Storage for Many Parallel Coding Agents
+**English** · [简体中文](KB-0002-shared-builds-for-parallel-agents.zh-CN.md) <!-- lang-switch -->
 
-- 原件：私人笔记，不在公开仓库中
-- 来源：用户自己的调研笔记（Claude Doc，2026-11-29），评估一篇网上关于"100 个并行 agent 下的代码库管理"的提案
-- 类型：内部笔记（技术评估）
-- 主题标签：`build-infra` `caching` `dependency-management` `garbage-collection` `multi-agent`
+# KB-0002: Shared Builds and Dependency Storage for Many Parallel Coding Agents
 
-## 一句话
+- Original: private notes, not in the public repository
+- Source: the user's own research notes (Claude Doc, 2026-11-29), evaluating an online proposal on "codebase management with 100 parallel agents"
+- Type: internal note (technical evaluation)
+- Topic tags: `build-infra` `caching` `dependency-management` `garbage-collection` `multi-agent`
 
-问题是真的、而且被 agent 工作负载放大了，但解法不是新的：内容寻址存储 + 内容寻址构建缓存 + 基于根和租约的追踪式 GC；真正缺的是"按引用保留"和"在途去重"。
+## In one sentence
 
-## 要点
+The problem is real, and agent workloads amplify it, but the solution isn't new: content-addressed storage + a content-addressed build cache + tracing GC based on roots and leases. What is genuinely missing is "retention by reference" and "in-flight deduplication".
 
-1. 提案三需求 ↔ 已有 CS 概念：共享包存储 = 内容寻址存储（pnpm、uv、Nix、Cargo）；编译一次到处复用 = 密封的内容寻址构建缓存（Bazel AC+CAS、sccache、ccache）；中央服务器管理生命周期 = 引用图上的垃圾回收（Nix 自 2004 年起就这么做）。
-2. 提案说 Bazel/sccache 缓存"单向、不能管理保留"不准确：bazel-remote 有 LRU，Bazel 7.4+ 自己 GC 磁盘缓存。真正的缺口是**按引用保留**（看是否还有活跃仓库需要），而不是按最近使用。
-3. 提案设计的弱点：客户端上报引用计数脆弱（agent 崩溃就泄漏）；与 lockfile 重复；源码和二进制混为一谈；单点故障；注册步骤有摩擦；**缺在途去重**（20 个 agent 同时 miss）；**缺资源预算**（100 个并发编译器先耗尽内存）。
-4. 更稳的设计五层：输入存储（内容寻址，reflink/hardlink，同一文件系统）→ Action Cache + 输出 CAS（路径归一化）→ 构建代理（single-flight 去重、CPU/内存预算、可选远程执行）→ 带租约的根注册表（心跳续租，过期自动移除）→ 回收器（活集 = 活跃根 lockfile 闭包 + 近期输出，其余进回收站）。
-5. 采用还是自建：多语言 monorepo 用 Bazel/Buck2 + 本地 bazel-remote/Buildbarn；Cargo 用共享 build-dir + mbx/cargo-hauler；JS/Python 用 pnpm/uv；只有跨工具的根与租约注册表值得自建。
-6. 多 agent 共用代码库的实践清单：每 agent 一个 worktree 和输出目录；密封可复现构建；内循环用 `check` 类命令；端口/数据库/临时目录/容器按 agent 隔离；测试结果缓存；杀孤儿进程；按模块所有权分工；短分支 + merge queue；共享热点文件（lockfile、迁移文件）串行修改；所有缓存设预算并定期 GC。
+## Key points
 
-## 可引用论断
+1. The proposal's three requirements ↔ existing CS concepts: a shared package store = content-addressed storage (pnpm, uv, Nix, Cargo); compile once, reuse everywhere = a hermetic content-addressed build cache (Bazel AC+CAS, sccache, ccache); a central server managing lifecycle = garbage collection over a reference graph (Nix has done this since 2004).
+2. The proposal's claim that Bazel/sccache caches are "one-way and can't manage retention" is inaccurate: bazel-remote has LRU, and Bazel 7.4+ garbage-collects its own disk cache. The real gap is **retention by reference** (whether any live repository still needs it), not by recency of use.
+3. Weaknesses of the proposed design: client-reported reference counts are fragile (an agent crash leaks); duplication with the lockfile; source and binaries lumped together; a single point of failure; friction from the registration step; **no in-flight deduplication** (20 agents missing at the same time); **no resource budgets** (100 concurrent compilers exhaust memory first).
+4. A sturdier five-layer design: input store (content-addressed, reflink/hardlink, same filesystem) → Action Cache + output CAS (path normalization) → build proxy (single-flight deduplication, CPU/memory budgets, optional remote execution) → a root registry with leases (heartbeats renew leases; expired ones are removed automatically) → a collector (live set = lockfile closure of active roots + recent outputs; everything else goes to a trash area).
+5. Adopt vs. build: for a polyglot monorepo, Bazel/Buck2 + a local bazel-remote/Buildbarn; for Cargo, a shared build-dir + mbx/cargo-hauler; for JS/Python, pnpm/uv. Only a cross-tool root-and-lease registry is worth building yourself.
+6. Checklist for many agents sharing one codebase: one worktree and output directory per agent; hermetic, reproducible builds; `check`-style commands in the inner loop; ports/databases/temp directories/containers isolated per agent; cached test results; kill orphan processes; split work by module ownership; short branches + a merge queue; serialize changes to shared hotspot files (lockfiles, migration files); budgets and periodic GC for every cache.
 
-| 论断 | 出处 | 证据等级 | 备注 |
+## Quotable claims
+
+| Claim | Source | Evidence grade | Notes |
 |---|---|---|---|
-| 在 Bazel 远程缓存模型中，淘汰是服务端的职责 | Bazel remote caching 文档 | B | 链接在原件 |
-| Bazel 7.4+ 会 GC 本地磁盘缓存 | Bazel 文档 / flag `--experimental_disk_cache_gc_max_size` | B | |
-| Buildbarn 返回 AC 命中前检查所有输出是否仍在 CAS | Buildbarn ADR 0002 | B | |
-| Cargo 用 SQLite 记录缓存最后使用时间，约每天自动清理 | Rust 博客 2023-12-11 | B | |
-| 跨 workspace 共享构建缓存是 Rust 2026 项目目标 | rust-lang goals 2026 | B | |
-| cargo-hauler、mbx、mitts 是 2025–2026 年专为并行 agent 出现的构建代理 | 各项目页面 | B | 年轻项目，待评估 |
-| "节省 80% 以上编译时间和磁盘" | 被评估的提案 | D | 取决于命中率，需实测 |
+| In Bazel's remote caching model, eviction is the server's responsibility | Bazel remote caching docs | B | Link in the original |
+| Bazel 7.4+ garbage-collects the local disk cache | Bazel docs / flag `--experimental_disk_cache_gc_max_size` | B | |
+| Buildbarn checks that all outputs are still in the CAS before returning an AC hit | Buildbarn ADR 0002 | B | |
+| Cargo records cache last-use times in SQLite and cleans up automatically about once a day | Rust blog 2023-12-11 | B | |
+| Sharing build caches across workspaces is a Rust 2026 project goal | rust-lang goals 2026 | B | |
+| cargo-hauler, mbx and mitts are build proxies that appeared in 2025–2026 specifically for parallel agents | Each project's page | B | Young projects; to be evaluated |
+| "Saves 80%+ of build time and disk" | The proposal under evaluation | D | Depends on hit rate; needs measurement |
 
-## 概念与实体
+## Concepts and entities
 
-内容寻址存储（CAS）、Action Cache、Remote Execution API、密封构建、single-flight、jobserver、GC roots、租约（Java RMI / Network Objects）、追踪 vs. 引用计数、两阶段删除。工具：Nix、pnpm、uv、Cargo、Bazel、Buck2、bazel-remote、Buildbarn、BuildBuddy、NativeLink、sccache、ccache。文献：Build Systems à la Carte（Mokhov et al.）、Dolstra 博士论文、GC Handbook、Google monorepo（CACM 2016）。
+Content-addressed storage (CAS), Action Cache, Remote Execution API, hermetic builds, single-flight, jobserver, GC roots, leases (Java RMI / Network Objects), tracing vs. reference counting, two-phase deletion. Tools: Nix, pnpm, uv, Cargo, Bazel, Buck2, bazel-remote, Buildbarn, BuildBuddy, NativeLink, sccache, ccache. Literature: Build Systems à la Carte (Mokhov et al.), Dolstra's PhD thesis, the GC Handbook, Google's monorepo (CACM 2016).
 
-## 可用于
+## Can be used for
 
-- 书：第 8 章（基础设施瓶颈）核心素材；附录 A 清单
-- 帖子选题：
-  - "100 个 agent 同时编译：你的机器先死在内存，不是磁盘"
-  - "Agent 时代的构建缓存，缺的不是缓存，是在途去重"
-  - "别用引用计数管理 agent 的依赖，用租约"
-- Lab：在公开 Java 项目上实测多 agent 并发构建的命中率、内存峰值、去重收益（[internal project] 编译瓶颈的公开版本）
+- Book: core material for Chapter 8 (infrastructure bottlenecks); the Appendix A checklist
+- Post topics:
+  - "100 agents compiling at once: your machine dies of memory before disk"
+  - "In the agent era, build caching doesn't lack a cache — it lacks in-flight deduplication"
+  - "Don't manage agents' dependencies with reference counting; use leases"
+- Lab: measure hit rate, peak memory and deduplication gains for concurrent multi-agent builds on a public Java project (the public version of the [internal project] build bottleneck)
 
-## 待核实 / 待追溯
+## To verify / to trace
 
-- [ ] Java/Maven/Gradle 生态的对应方案（原件偏 Rust/JS/Python）：Gradle build cache、Gradle Enterprise/Develocity、Maven build cache extension —— 与 [internal project] 类场景直接相关
-- [ ] 被评估的那篇原始网帖的链接
+- [ ] Equivalent solutions in the Java/Maven/Gradle ecosystem (the original leans toward Rust/JS/Python): Gradle build cache, Gradle Enterprise/Develocity, the Maven build cache extension — directly relevant to [internal project]-like scenarios
+- [ ] The link to the original online post that was evaluated
 
-## 核实更新（2026-12-02）
+## Verification update (2026-12-02)
 
-本卡部分论断已对照一手来源核实或更正，详见文献综述附录 A：
-`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes"。
-以综述为准，本卡上面的原始表格保留作历史记录。
+Some claims on this card have been verified or corrected against primary sources; see Appendix A of the literature review:
+`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes".
+The review takes precedence; the original table above is kept as a historical record.

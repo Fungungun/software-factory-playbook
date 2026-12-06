@@ -1,30 +1,32 @@
-# KB-0003：Multi-Agent vs Single-Agent in a Software Factory: Key Points
+**English** · [简体中文](KB-0003-multi-agent-vs-single-agent.zh-CN.md) <!-- lang-switch -->
 
-- 原件：私人笔记，不在公开仓库中
-- 来源：用户自己的笔记（Claude Doc，2026-11-29）
-- 类型：内部笔记（提纲）
-- 主题标签：`multi-agent` `factory-architecture` `legacy-modernization`
+# KB-0003: Multi-Agent vs Single-Agent in a Software Factory: Key Points
 
-## 一句话
+- Original: private notes, not in the public repository
+- Source: the user's own notes (Claude Doc, 2026-11-29)
+- Type: internal note (outline)
+- Topic tags: `multi-agent` `factory-architecture` `legacy-modernization`
 
-KB-0001 "Why multi-agent" 一节的提纲版，外加一套 Java 现代化的角色配置。
+## In one sentence
 
-## 要点
+An outline version of the "Why multi-agent" section of KB-0001, plus a role configuration for Java modernization.
 
-- 优势、代价、设计规则与 KB-0001 一致（详见该摘要卡）。
-- **Java 现代化角色配置**：并行模块分析师 → 单一架构师 agent → 并行实现者 → 独立等价测试者 → 跨模型 reviewer。
+## Key points
 
-## 可用于
+- Benefits, costs and design rules match KB-0001 (see that digest card).
+- **Role configuration for Java modernization**: parallel module analysts → a single architect agent → parallel implementers → an independent equivalence tester → a cross-model reviewer.
 
-- 书：第 5 章（工厂架构）的角色示意图
-- 图：`assets/diagrams/` 画一张五角色流水线图
+## Can be used for
 
-## 待核实 / 待追溯
+- Book: the role diagram in Chapter 5 (factory architecture)
+- Diagram: draw a five-role pipeline diagram in `assets/diagrams/`
 
-- 无独立论断，以 KB-0001 为准
+## To verify / to trace
 
-## 核实更新（2026-12-02）
+- No independent claims; KB-0001 takes precedence
 
-本卡部分论断已对照一手来源核实或更正，详见文献综述附录 A：
-`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes"。
-以综述为准，本卡上面的原始表格保留作历史记录。
+## Verification update (2026-12-02)
+
+Some claims on this card have been verified or corrected against primary sources; see Appendix A of the literature review:
+`research/literature-review/reports/AI software factories for legacy modernization.md` → "Appendix A. Corrections and updates to the reader's prior notes".
+The review takes precedence; the original table above is kept as a historical record.

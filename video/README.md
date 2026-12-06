@@ -1,16 +1,18 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Video
 
-- `scripts/`：每个视频一个文件 `YYYY-MM-slug.md`
+- `scripts/`: one file per video, `YYYY-MM-slug.md`
 
-## 脚本模板
+## Script template
 
 ```markdown
-# <标题>
-- 类型：教程 / 实战演示 / talking head / 短视频
-- 目标观众与核心问题：
-- Hook（前 15 秒）：
-- 结构 / 分段：
-- 需要的画面：屏幕录制、架构图（assets/diagrams/...）、数据图
-- 结尾 CTA：
-- 可切出的短视频片段：
+# <title>
+- Type: tutorial / hands-on demo / talking head / short video
+- Target audience and core question:
+- Hook (first 15 seconds):
+- Structure / segments:
+- Visuals needed: screen recordings, architecture diagrams (assets/diagrams/...), data charts
+- Closing CTA:
+- Short clips that can be cut out:
 ```

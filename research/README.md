@@ -1,23 +1,25 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Research
 
-我们自己的综合分析层。原始材料在 `knowledge-base/`，这里只放基于它们的综述和分析，每个判断都引用 KB ID 或公开来源。
+Our own synthesis layer. Raw material lives in `knowledge-base/`; this directory holds only the reviews and analyses built on it, and every judgment cites a KB ID or a public source.
 
-- `literature-review/`：学术级文献综述（领域脉络、技术、问题、焦点、痛点、未来方向）
-- `cases/`：业界案例，每个一个文件，文件名 `YYYY-公司或项目-主题.md`
+- `literature-review/`: an academic-grade literature review (the field's landscape, techniques, problems, focal points, pain points, future directions)
+- `cases/`: industry cases, one file each, named `YYYY-company-or-project-topic.md`
 
-## 案例模板
+## Case template
 
 ```markdown
-# <公司 / 项目>：<做了什么迁移>
+# <Company / project>: <what migration it did>
 
-- 来源：<链接>（发布日期），KB ID（如有）
-- 证据等级：A / B / C / D（见 docs/quality-bar.md）
-- 规模：代码行数、服务数、语言、时间跨度
-- 迁移内容：从 X 到 Y
-- 方法：工具、agent 数量、编排方式、验证方式
-- 结果：声称的结果 vs. 实际展示出来的证据
-- 成本：token / 算力 / 人力（如有）
-- 踩坑：遇到的问题与解法
-- 我们的判断：可信度、可借鉴点、疑点
-- 可用于：书的哪一章 / 哪个帖子 / 哪个视频
+- Source: <link> (publication date), KB ID (if any)
+- Evidence grade: A / B / C / D (see docs/quality-bar.md)
+- Scale: lines of code, number of services, languages, time span
+- Migration: from X to Y
+- Method: tools, number of agents, orchestration, verification
+- Results: claimed results vs. the evidence actually shown
+- Cost: tokens / compute / people (if available)
+- Pitfalls: problems encountered and how they were solved
+- Our assessment: credibility, what's worth borrowing, doubts
+- Can be used for: which book chapter / post / video
 ```

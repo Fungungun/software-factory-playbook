@@ -1,25 +1,27 @@
-# 保密规则
+**English** · [简体中文](confidentiality.zh-CN.md) <!-- lang-switch -->
 
-本仓库是个人仓库，内容最终会公开。公司工作（包括 [internal project] 现代化项目）的信息需要严格隔离。
+# Confidentiality rules
 
-## 绝对不进仓库
+This is a personal repository, and its content will eventually be public. Information from company work (including the [internal project] modernization project) must be strictly kept out.
 
-- 公司代码、配置、内部文档、截图、聊天记录、工单。
-- 内部系统名、服务名、客户名、同事姓名。
-- 未公开的业务数据、合同、预算、具体成本数字。
+## Never in the repository
 
-## 可以写，但要匿名化
+- Company code, configuration, internal documents, screenshots, chat logs, tickets.
+- Internal system names, service names, customer names, colleagues' names.
+- Unpublished business data, contracts, budgets, specific cost figures.
 
-- 一般性经验和教训：写成"某个约 30 年历史、数百万行 Java、数百个服务的企业系统"。
-- 遇到的问题类型（编译瓶颈、agent overclaim、同步开销），不带可识别细节。
-- 数量级而不是精确数字（"数百个 agent 并行"而不是精确数量）。
+## Allowed, but anonymized
 
-## 发布前检查
+- General experience and lessons, written as "an enterprise system about 30 years old, with millions of lines of Java and hundreds of services".
+- The kinds of problems encountered (build bottlenecks, agent overclaiming, synchronization overhead), without identifying details.
+- Orders of magnitude rather than exact figures ("hundreds of agents in parallel" rather than an exact count).
 
-- [ ] 删掉所有能定位到公司或项目的名字与细节
-- [ ] 不提只有内部人才知道的事实
-- [ ] 必要时对照公司的对外发言 / 社交媒体政策
+## Pre-publication check
 
-## 首选做法
+- [ ] Remove every name and detail that could point to the company or the project
+- [ ] Don't mention facts that only insiders would know
+- [ ] Where needed, check against the company's external communications / social media policy
 
-能用**公开项目上的实验**（`lab/`）证明的东西，就不引用公司经历。公司经历只作为"我在真实大型项目中也见过同样问题"的佐证。
+## Preferred approach
+
+If something can be demonstrated with **experiments on public projects** (`lab/`), don't cite company experience. Company experience serves only as corroboration: "I have seen the same problem on a real large-scale project."

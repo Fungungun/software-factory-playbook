@@ -1,9 +1,11 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Notes
 
-想法池。随手记，不追求完整。每条至少写清楚：
+The idea pool. Jot things down; completeness is not the point. Each entry should at least state:
 
-- **观点**（一句话）
-- **为什么重要 / 证据**
-- **可以变成什么**：X 帖子 / 文章 / 书的某章 / 视频
+- **The point** (one sentence)
+- **Why it matters / evidence**
+- **What it could become**: an X post / article / book chapter / video
 
-成熟的条目移到 `posts/` 或 `book/`，并在这里标记 `→ 已用于 <位置>`。
+Move mature entries to `posts/` or `book/` and mark them here with `→ used in <location>`.

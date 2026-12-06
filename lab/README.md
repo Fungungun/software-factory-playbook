@@ -1,17 +1,19 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Lab
 
-在公开的大型遗留代码库上公开做 software factory 迁移实验，产出可复现的数据。这是整个项目可信度的核心。
+Software factory migration experiments run in the open on large public legacy codebases, producing reproducible data. This is the core of the whole project's credibility.
 
-## 选项目的标准
+## Project selection criteria
 
-- 公开、许可允许，历史长（10 年以上）、规模大（几十万到百万行以上）、依赖复杂
-- 有可用的测试套件（用来判断等价性）
-- 迁移目标对行业有代表性：容器化 / 上云 / 换数据库 / 换语言
+- Public, with a permissive license; long history (10+ years), large (hundreds of thousands to a million-plus lines), complex dependencies
+- A usable test suite (to judge equivalence)
+- A migration target representative of the industry: containerization / cloud / database change / language change
 
-## 每个实验记录
+## What to record for each experiment
 
-- 目标与成功标准（机器可验证）
-- 编排方式与配置（入库）
-- 成本：token、算力、墙钟时间、人工介入次数
-- 质量：编译通过率、测试通过率、回归、agent 声称完成但实际未完成的比例
-- 结论 → `field-notes/` 和书
+- Goal and success criteria (machine-verifiable)
+- Orchestration approach and configuration (committed to the repo)
+- Cost: tokens, compute, wall-clock time, number of human interventions
+- Quality: build pass rate, test pass rate, regressions, share of tasks the agent claimed done that weren't actually done
+- Conclusions → `field-notes/` and the book

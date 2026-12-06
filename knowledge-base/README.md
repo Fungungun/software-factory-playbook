@@ -1,53 +1,55 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Knowledge Base
 
-所有外部输入（你给的调研文档、文章、播客、论文、网页、表格、自己的笔记）都先进这里。它是整个项目的"事实层"：研究综述、帖子、书稿都从这里引用。
+Every external input (research documents you hand over, articles, podcasts, papers, web pages, spreadsheets, your own notes) lands here first. It is the project's "fact layer": the research review, posts and the book all cite from here.
 
-## 为什么要预处理，但原件也要留
+## Why preprocess, but also keep the originals
 
-只存原件不够：
-- 原件格式五花八门（Claude Doc、网页、PDF、Excel、播客），后续写作时没法快速检索、比较和引用。
-- 一份原件里混着事实、观点、预测、我们自己的推断，不拆开就会在写作时把"某 CEO 的预测"当成事实引用——这直接违反干货标准。
-- 网页会改版、会消失，链接本身不是知识。
+Storing only originals isn't enough:
+- Originals come in every format (Claude Doc, web page, PDF, Excel, podcast), which makes them hard to search, compare and cite quickly when writing.
+- A single original mixes facts, opinions, predictions and our own inferences. If they aren't separated, "some CEO's prediction" ends up cited as fact — a direct violation of the quality bar.
+- Web pages get redesigned and disappear; a link is not knowledge.
 
-只存摘要也不够：
-- 摘要会丢信息，也会带进当时的理解偏差。以后视角变了，需要回到原文重读。
+Storing only summaries isn't enough either:
+- Summaries lose information and carry the biases of how we understood things at the time. When our perspective changes, we need to go back and reread the original.
 
-所以分两层，外加一个索引：
+So there are two layers, plus an index:
 
-| 层 | 位置 | 内容 | 规则 |
+| Layer | Location | Content | Rules |
 |---|---|---|---|
-| 原件 | `raw/` | 原样保存，转成 Markdown（网页存快照，表格存 CSV，PDF 存文本 + 原文件） | **不修改**；头部带来源元数据 |
-| 摘要卡 | `digests/` | 每份原件一张卡：要点、可引用的论断（带证据等级）、涉及的实体和概念、可用在哪章/哪个帖子、待核实的问题 | 可以随时更新 |
-| 索引 | `INDEX.md` | 一行一份：ID、标题、类型、日期、主题标签、链接到原件和摘要卡 | 每次入库都更新 |
+| Originals | `raw/` | Stored as-is, converted to Markdown (web pages as snapshots, spreadsheets as CSV, PDFs as text + the original file) | **Never modified**; source metadata in the header |
+| Digest cards | `digests/` | One card per original: key points, quotable claims (with evidence grades), entities and concepts involved, which chapter/post it can feed, open questions to verify | Can be updated at any time |
+| Index | `INDEX.md` | One line per original: ID, title, type, date, topic tags, links to the original and the digest card | Updated on every intake |
 
-## 入库流程（每次你给我新材料时）
+## Intake process (every time you give me new material)
 
-1. 分配 ID（`KB-0001` 递增），原件存入 `raw/YYYY-MM-DD-slug.md`，头部写来源元数据。
-2. 写摘要卡 `digests/KB-XXXX-slug.md`（模板见下）。
-3. 关键论断按 A–D 证据等级标注；二手转述的标为 C，并列出需要追溯的一手来源。
-4. 更新 `INDEX.md`。
-5. 如果它改变了综述里的某个判断，在 `research/literature-review/` 对应位置更新并注明来源 ID。
+1. Assign an ID (incrementing from `KB-0001`), save the original as `raw/YYYY-MM-DD-slug.md`, and write the source metadata in the header.
+2. Write the digest card `digests/KB-XXXX-slug.md` (template below).
+3. Label key claims with A–D evidence grades; mark second-hand retellings as C and list the primary sources to trace.
+4. Update `INDEX.md`.
+5. If it changes a judgment in the review, update the corresponding place in `research/literature-review/` and cite the source ID.
 
-## 摘要卡模板
+## Digest card template
 
 ```markdown
-# KB-XXXX：<标题>
-- 原件：raw/...    来源：<链接>    日期：
-- 类型：内部笔记 / 文章 / 播客 / 论文 / 文档 / 数据
-- 主题标签：
+# KB-XXXX: <title>
+- Original: raw/...    Source: <link>    Date:
+- Type: internal note / article / podcast / paper / document / data
+- Topic tags:
 
-## 一句话
-## 要点
-## 可引用论断
-| 论断 | 出处（原件 or 一手来源） | 证据等级 | 备注 |
-## 概念与实体
-## 可用于（书的章节 / 帖子选题）
-## 待核实 / 待追溯
+## In one sentence
+## Key points
+## Quotable claims
+| Claim | Source (original or primary source) | Evidence grade | Notes |
+## Concepts and entities
+## Can be used for (book chapters / post topics)
+## To verify / to trace
 ```
 
-## 保密
+## Confidentiality
 
-**本仓库已公开。`raw/` 不进公开仓库**（已加入 `.gitignore`）：原件只存在作者本地或单独的私有仓库里，公开仓库只保留摘要卡和索引。
+**This repository is public. `raw/` does not go into the public repository** (it is in `.gitignore`): originals live only on the author's machine or in a separate private repository, and the public repository keeps only digest cards and the index.
 
 
-`raw/` 可以包含未公开的个人笔记，**永远不直接对外发布**。对外引用时只用公开来源，并遵守 `docs/confidentiality.md`。
+`raw/` may contain unpublished personal notes and is **never published directly**. External citations use only public sources and follow `docs/confidentiality.md`.

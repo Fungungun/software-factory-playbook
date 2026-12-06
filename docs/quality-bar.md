@@ -1,51 +1,55 @@
-# 干货标准（Quality Bar）
+**English** · [简体中文](quality-bar.zh-CN.md) <!-- lang-switch -->
 
-"高大上"可以有，但必须建立在"有用"之上。任何要发布的内容（帖子、文章、章节、视频、图）发布前逐条过一遍。
+# Quality Bar
 
-## 1. 至少包含一种"硬货"
+Polish is welcome, but it has to rest on usefulness. Every piece of content to be published (post, article, chapter, video, diagram) goes through this list item by item before it ships.
 
-一件内容如果一样都没有，就不发：
+Translation rules and the English–Chinese glossary are in [`i18n.md`](i18n.md).
 
-- **可复现的数据**：成本、耗时、成功率、token 分布、失败率——附实验条件。
-- **可照做的流程**：步骤清单、决策树、配置、prompt/spec 模板，读者拿走就能用。
-- **失败模式 + 解法**：具体怎么坏的、怎么发现的、怎么修的、修完效果如何。
-- **决策标准**：什么条件下用 A 不用 B，阈值是多少（"服务间耦合度 > X 时先做 Y"）。
-- **反直觉的结论 + 证据**：和主流说法不一样，并且能拿出证据。
+## 1. At least one kind of "hard substance"
 
-## 2. "So what" 测试
+If a piece has none of these, it doesn't ship:
 
-读者看完能回答：**我明天具体可以做什么不一样？** 回答不出来 → 重写或不发。
+- **Reproducible data**: cost, time taken, success rate, token distribution, failure rate — with the experimental conditions.
+- **A process you can follow**: checklists, decision trees, configs, prompt/spec templates that readers can take and use.
+- **Failure modes + fixes**: exactly how it broke, how it was detected, how it was fixed, and how well the fix worked.
+- **Decision criteria**: when to use A rather than B, and the threshold ("when coupling between services > X, do Y first").
+- **A counter-intuitive conclusion + evidence**: something that contradicts the mainstream view, backed by evidence.
 
-## 3. 证据分级
+## 2. The "so what" test
 
-每个关键论断标注它属于哪一级，不混用：
+After reading, the reader can answer: **what, concretely, can I do differently tomorrow?** If they can't → rewrite it or don't publish.
 
-| 级别 | 含义 | 写法 |
+## 3. Evidence grades
+
+Label every key claim with its grade, and don't mix them:
+
+| Grade | Meaning | How to write it |
 |---|---|---|
-| A | 我们自己实验测出来的 | 给出实验条件和数据位置（`lab/...`） |
-| B | 公开来源（论文、官方博客、演讲） | 给链接和日期 |
-| C | 业内说法、播客观点 | 注明出处，措辞保守 |
-| D | 我们的推测 / 预测 | 明确写"我认为 / 推测" |
+| A | Measured in our own experiments | Give the experimental conditions and where the data lives (`lab/...`) |
+| B | Public sources (papers, official blogs, talks) | Give the link and date |
+| C | Industry hearsay, podcast opinions | Cite the source; word it conservatively |
+| D | Our speculation / predictions | Say explicitly "I think / I speculate" |
 
-补充约定：
-- 当事人自己在播客/演讲里说的话，有 transcript 可核对时，**引语本身算 B**；第三方转述、播客里的泛泛观点算 C。
-- 预测无论谁说、来源多可靠，**作为预测一律算 D**。写法："B quote, D forecast"。
+Additional conventions:
+- When people say something themselves on a podcast or in a talk and a transcript is available to check, **the quote itself counts as B**; third-party retellings and general podcast opinions count as C.
+- A prediction, no matter who makes it or how reliable the source, **counts as D as a prediction**. Write it as "B quote, D forecast".
 
-## 4. 图的标准
+## 4. Diagram standards
 
-图必须**承载信息**，不是装饰：
+Diagrams must **carry information**, not decorate:
 
-- 看图就能回答一个具体问题（数据流向？瓶颈在哪？谁验证谁？）。
-- 有图例、有方向、有边界；不超过 ~12 个主要元素，复杂就拆图。
-- 源文件入库（`assets/diagrams/`），能改能复用。
+- Looking at the diagram answers a specific question (Which way does data flow? Where is the bottleneck? Who verifies whom?).
+- It has a legend, direction and boundaries; no more than ~12 main elements — if it's complex, split it.
+- Source files go into the repo (`assets/diagrams/`) so they can be edited and reused.
 
-## 5. 时效标注
+## 5. Date stamps
 
-工具相关的内容（具体产品、版本、价格、能力）必须带日期，例如 `[as of 2026-12]`。原则性内容不需要。
+Tool-related content (specific products, versions, prices, capabilities) must carry a date, e.g. `[as of 2026-12]`. Content about principles doesn't need one.
 
-## 6. 反模式（看到就删）
+## 6. Anti-patterns (delete on sight)
 
-- 正确的废话："AI 会改变软件开发"、"要重视测试"。
-- 只有观点没有机制：说"agent 会 overclaim"，却不说怎么检测、怎么约束。
-- 堆砌术语、给概念起新名字但没有新内容。
-- 没跑过就写"效果很好"。
+- Correct but empty statements: "AI will change software development", "testing matters".
+- Opinions without mechanisms: saying "agents overclaim" without saying how to detect or constrain it.
+- Piling up jargon, or giving concepts new names without adding anything new.
+- Writing "it works great" without having run it.

@@ -1,32 +1,34 @@
-# 路线图
+**English** · [简体中文](roadmap.zh-CN.md) <!-- lang-switch -->
 
-## 第 1 阶段：打地基（前 4 周）
+# Roadmap
 
-- [x] 文献综述（`research/literature-review/reports/`，6 路检索 + 一手来源核实）
-- [x] 业界案例：19 个案例 + 索引（`research/cases/`）
-- [x] 第一批内容草稿：10 篇博客、44 条 X 帖子（含 8 个 thread）、8 条 LinkedIn（`posts/`，待作者审阅）
-- [ ] 选定第一个公开实验项目（`lab/`），定义迁移目标和成功标准
-- [x] 书的大纲 + 全书英文初稿（前言 + 14 章，约 8.4 万词，`book/en/`，待作者审阅）
+## Phase 1: Lay the foundation (first 4 weeks)
 
-## 第 2 阶段：第一个实战（第 5–12 周）
+- [x] Literature review (`research/literature-review/reports/`, 6 search tracks + verification against primary sources)
+- [x] Industry cases: 19 cases + index (`research/cases/`)
+- [x] First batch of content drafts: 10 blog posts, 44 X posts (including 8 threads), 8 LinkedIn posts (`posts/`, pending author review)
+- [ ] Choose the first public experiment project (`lab/`) and define the migration target and success criteria
+- [x] Book outline + full English first draft (preface + 14 chapters, about 84,000 words, `book/en/`, pending author review)
 
-- [ ] 在公开项目上跑第一轮 factory 迁移，记录成本与质量数据
-- [ ] 产出第一个 YouTube 实战视频 + 切片短视频
-- [ ] 写完书的第 2、5、6 章初稿（案例、工厂架构、控制信号）
+## Phase 2: First hands-on run (weeks 5–12)
 
-## 第 3 阶段：持续输出
+- [ ] Run the first round of factory migration on a public project, recording cost and quality data
+- [ ] Produce the first hands-on YouTube video + short clips
+- [ ] Finish first drafts of book chapters 2, 5 and 6 (cases, factory architecture, control signals)
 
-- [ ] 固定节奏：X 每周 3–5 条，长文每两周 1 篇，视频每月 2 个
-- [ ] 每季度更新"harness 被模型吸收"追踪
-- [ ] 书稿完成英文版初稿 → 中文版
+## Phase 3: Continuous output
 
-## 出版策略
+- [ ] Fixed cadence: 3–5 X posts a week, 1 long-form piece every two weeks, 2 videos a month
+- [ ] Quarterly update of the "harness absorption" tracker
+- [ ] Complete the English first draft of the book → Chinese edition
 
-两条线并行：
+## Publishing strategy
 
-1. **连载（现在开始）**：章节先发在博客 / Leanpub（支持边写边卖），积累读者和反馈数据，与博客、X 的高频输出合并成一条流水线。
-2. **传统技术出版社（3–6 个月后）**：有约 3 章成稿 + `lab/` 实测数据后，写选题方案（proposal）投 Manning（MEAP 提前发布）或 O'Reilly（Early Release）。附上连载的读者数据增强说服力。
+Two tracks in parallel:
 
-原则：
-- 自出版门槛低，本身不构成信誉；信誉来自原创框架、实测数据和出版社的筛选。
-- AI 生成的稿件只作初稿；所有判断、案例和数据须经作者验证和改写。注意 KDP 等平台的 AI 内容申报要求和出版社的 AI 政策。
+1. **Serialization (starting now)**: publish chapters first on the blog / Leanpub (which supports selling while writing), building readership and feedback data, and merge this with the high-frequency blog and X output into a single pipeline.
+2. **Traditional technical publisher (in 3–6 months)**: once about 3 chapters are finished and there is measured data from `lab/`, write a proposal and pitch Manning (MEAP early access) or O'Reilly (Early Release). Attach the serialization's reader data to strengthen the case.
+
+Principles:
+- Self-publishing has a low barrier and confers no credibility on its own; credibility comes from original frameworks, measured data and a publisher's selection.
+- AI-generated manuscript is only a first draft; every judgment, case and data point must be verified and rewritten by the author. Mind the AI-content disclosure requirements of platforms like KDP and publishers' AI policies.
