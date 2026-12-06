@@ -179,7 +179,7 @@ flowchart LR
     S1 & S2 & S3 --> Land{"最长的通过前缀<br/>落地"}
     Land -->|已落地| Main[(main：绿)]
     Land -->|失败的变更| Evict["逐出 + 二分，<br/>路由给所属者"]
-    Main --> Night["合并后 / 夜间：<br/>剩余测试，<br/>自动二分漏网失败"]
+    Main --> Night["合并后 / 夜间：<br/>剩余测试，<br/>自动二分逃逸失败"]
     Night -->|漏网| Evict
 ```
 
@@ -237,7 +237,7 @@ KB-0002 还纠正了提案中"现有缓存是'单向的'、无法管理保留"�
 
 文献综述（附录 A）改变了 KB-0002 中的三点：
 
-1. **飞行中去重并非完全缺失。** KB-0002 把它列为空白（二十个 agent 同时未命中缓存，全都去构建同一个东西），但据报道 BuildBuddy 的远程执行器会合并相同的飞行中动作（[BuildBuddy blog](https://www.buildbuddy.io/blog/tags/engineering)；B，厂商，未复核）。真正的空白更窄：**面向本地、多 worktree JVM 构建的 agent 感知代理**，即路径上没有远程执行器的场景。
+1. **在途去重并非完全缺失。** KB-0002 把它列为空白（二十个 agent 同时未命中缓存，全都去构建同一个东西），但据报道 BuildBuddy 的远程执行器会合并相同的飞行中动作（[BuildBuddy blog](https://www.buildbuddy.io/blog/tags/engineering)；B，厂商，未复核）。真正的空白更窄：**面向本地、多 worktree JVM 构建的 agent 感知代理**，即路径上没有远程执行器的场景。
 2. **Rust 工具并不是 KB-0002 暗示的那样。** mbx 是一个无守护进程、内容寻址的 Rust 构建缓存，它的键不包含任何特定于检出的绝对路径，因此一个 worktree 的构建能为兄弟 worktree 预热（[jdx.dev, Sep 2026](https://jdx.dev/posts/2026-09-05-introducing-mr-boxington?a=1)；B，未复核）。cargo-hauler 则是在并发的 agent 会话之间*协调*构建：有构建在进行时拒绝 `cargo clean`，把长构建变成 agent 排队等待的票据，并在构建落地前挂起该 agent 的回合。它不共享制品（[cargo-hauler README](https://cdn.jsdelivr.net/npm/cargo-hauler@0.14.1/README.md)；B，未复核）。KB-0002 中提到的第三个工具"mitts"找不到，应视为未经证实。
 3. **不存在 JVM 对应物。** 截至 2026 年 12 月，没有 cargo-hauler 的 Gradle 或 Maven 对应物，也没有跨 agent worktree 共享 JVM 缓存的基准测试。提案中"节省 80% 编译时间和磁盘"的说法仍是 D 级声称，完全取决于命中率。
 
@@ -293,7 +293,7 @@ KB-0002 关于"采用还是自建"的建议也经受住了综述的检验：每�
 只有当便宜的修复不再奏效时，才去建代理和租约注册表（阈值为 D）：
 
 - **每台主机并发 agent ≤ 8：** 每个 worktree 独立构建目录、经过可重定位性审计的共享 Gradle User Home 缓存，加上每台主机的 Gradle 守护进程数上限，通常就够了。
-- **每台主机 9–32 个 agent，或反复出现内存不足被杀：** 加一个带单飞去重和 JVM 预算的代理。加一个远程缓存节点。
+- **每台主机 9–32 个 agent，或反复出现内存不足被杀：** 加一个带在途去重（single-flight）和 JVM 预算的代理。加一个远程缓存节点。
 - **每台主机超过 32 个 agent，或磁盘用量无上限地增长：** 加上租约注册表和追踪式回收器，或者把构建移出主机，改用远程执行。
 
 > [LAB TODO: 在一个公开的多模块 Java 项目上，测量 4、16、64 个并发 agent 运行 `./gradlew test` 时的峰值常驻内存、磁盘增长和重复构建次数，分别在有无单飞代理和守护进程上限的条件下进行。]

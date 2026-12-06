@@ -1,0 +1,23 @@
+stateDiagram-v2
+    state "影子" as Shadow
+    state "写回放" as WriteReplay
+    state "金丝雀" as Canary
+    state "爬坡" as Ramp
+    state "多数" as Majority
+    state "遗留只读" as LegacyReadOnly
+    state "已下线" as Decommissioned
+    state "工厂" as Factory
+    [*] --> Shadow
+    Shadow --> WriteReplay: 分歧已裁定，周期完成
+    WriteReplay --> Canary: 副本状态已对账
+    Canary --> Ramp: 指标在范围内
+    Ramp --> Majority: 每一步都撑过高峰
+    Majority --> LegacyReadOnly: 完整周期，已签核
+    LegacyReadOnly --> Decommissioned: 审计期结束
+    Canary --> Shadow: 回滚触发
+    Ramp --> Shadow: 回滚触发
+    Majority --> Ramp: 回滚触发
+    Shadow --> Factory: 分歧 = 新系统的 bug
+    WriteReplay --> Factory: 状态不匹配 = 新系统的 bug
+    Factory --> Shadow: 修复后的切片通过判定基准
+    Decommissioned --> [*]

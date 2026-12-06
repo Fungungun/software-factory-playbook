@@ -8,6 +8,7 @@ note_on_date: holiday; consider moving to 2026-12-23 or keeping as a scheduled p
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-24-agents-game-tests-design-the-oracle.zh-CN.md) <!-- lang-switch -->
 
 # Agents Game Tests. Design the Oracle So It Does Not Matter.
 

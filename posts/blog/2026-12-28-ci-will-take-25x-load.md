@@ -7,6 +7,7 @@ suggested_publish_date: 2026-12-28
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-28-ci-will-take-25x-load.zh-CN.md) <!-- lang-switch -->
 
 # Your CI Will Take 25× the Load. Plan the Control Plane First.
 

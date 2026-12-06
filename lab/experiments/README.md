@@ -1,3 +1,5 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Lab experiments
 
 Each experiment turns D-grade claims in the book (`book/en/`, marked `[LAB TODO: ...]`) into A-grade data: our own measurements, with conditions, configuration and raw data in this repository. Codebase selection: `lab/candidates.md`. Recording rules: `lab/README.md`. Evidence grades: `docs/quality-bar.md`.

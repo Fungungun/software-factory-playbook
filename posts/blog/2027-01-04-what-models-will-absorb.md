@@ -7,6 +7,7 @@ suggested_publish_date: 2027-01-04
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2027-01-04-what-models-will-absorb.zh-CN.md) <!-- lang-switch -->
 
 # What Models Will Absorb, and What They Won't: Where to Invest in Your Factory
 

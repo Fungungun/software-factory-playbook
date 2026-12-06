@@ -7,6 +7,7 @@ suggested_publish_date: 2026-12-17
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-17-reading-the-bun-and-github-ports.zh-CN.md) <!-- lang-switch -->
 
 # How to Read the Bun and GitHub 800K-Line Rust Ports (Without Fooling Yourself)
 

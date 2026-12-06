@@ -1,3 +1,5 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Diagrams
 
 Mermaid sources (`src/*.mmd`) and rendered SVGs (`svg/*.svg`) for every diagram in `book/en/` and `posts/blog/`.

@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph Static["静态证据"]
+    B["构建文件<br/>Gradle/Maven"]
+    C["字节码与源码<br/>jdeps、调用图"]
+    D["SQL、JPA、存储过程"]
+    F["按 profile 的配置文件"]
+  end
+  subgraph Runtime["运行时证据"]
+    T["追踪与覆盖率<br/>OTel、JaCoCo"]
+    Q["数据库语句统计"]
+    M["消息代理元数据"]
+  end
+  B & C & D & F -->|"static-proven / inferred"| G[("统一图<br/>边带有 provenance、<br/>evidence、last_observed")]
+  T & Q & M -->|"runtime-observed"| G
+  G --> R{"对账"}
+  R -->|"仅静态"| DC["死代码或罕见路径候选"]
+  R -->|"仅运行时"| HC["隐性耦合"]
+  R -->|"两者都有"| S["切片候选<br/>在 3.7 中打分"]
+  DC & HC -->|"人工分拣"| G

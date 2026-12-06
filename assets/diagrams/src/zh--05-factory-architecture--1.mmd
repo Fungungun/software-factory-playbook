@@ -1,0 +1,20 @@
+stateDiagram-v2
+    state "就绪" as Ready
+    state "已认领" as Claimed
+    state "已提交" as Submitted
+    state "已标记" as Flagged
+    state "被驳回" as Rejected
+    state "已验证" as Verified
+    state "已合并" as Merged
+    [*] --> Ready: 规划者下发单元 - 判定已存在，依赖已合并
+    Ready --> Claimed: 一个实现者取得租约
+    Claimed --> Submitted: 实现者附上证据
+    Claimed --> Flagged: 实现者报告规格冲突
+    Claimed --> Ready: 租约过期 - 崩溃或超时
+    Submitted --> Rejected: 裁判或评审者发现缺口
+    Rejected --> Claimed: 重试 - 尝试预算未用完
+    Rejected --> Flagged: 尝试预算耗尽
+    Submitted --> Verified: CI + 留出测试 + 独立评审通过
+    Flagged --> Ready: 人或接口负责人解决规格问题
+    Verified --> Merged: 合并队列
+    Merged --> [*]

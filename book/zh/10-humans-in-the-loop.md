@@ -48,9 +48,9 @@ METR 的随机对照试验（2025 年 7 月）让 16 名有经验的开源开发
 
 DORA 2025 年报告基于近 5,000 名受访者，发现 AI 采用现在与交付吞吐量正相关，"相对于去年的发现是一个积极的逆转"，但仍与交付稳定性负相关。作者认为底层系统"尚未演进到"能够安全地承载 AI 加速的开发。30% 的受访者表示对 AI 生成的代码几乎不信任或完全不信任（[B](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf)）。吞吐量的提升先到了；围绕它的控制系统还没到。
 
-### 社会层面的版本：垃圾手榴弹
+### 社会层面的版本：垃圾手雷
 
-Shopify 的 CEO 点出了社会机制。"现在偷懒的失败形态不是产出不足，而是产出过剩"（"The failure case now of lazy work is not lack of output, it's actually over output."）。没读过就扔给同事的 agent 产出，变成了一颗"垃圾手榴弹"（slop grenade），"必须由你的同事来评审"（[B, Knowledge Project transcript, Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/)；另见 [Fortune 的转述，C](https://fortune.com/2026/09/17/shopify-tobias-lutke-ai-slop-grenades/)）。Fortune 还引用了 BetterUp Labs/Stanford 对 962 名美国办公室职员的调查：38% 的人报告收到过"工作垃圾"（workslop），每月平均花 3.4 小时修改它（C，转述）。
+Shopify 的 CEO 点出了社会机制。"现在偷懒的失败形态不是产出不足，而是产出过剩"（"The failure case now of lazy work is not lack of output, it's actually over output."）。没读过就扔给同事的 agent 产出，变成了一颗"垃圾手雷"（slop grenade），"必须由你的同事来评审"（[B, Knowledge Project transcript, Sep 2026](https://fs.blog/knowledge-project-podcast/tobi-lutke-3/)；另见 [Fortune 的转述，C](https://fortune.com/2026/09/17/shopify-tobias-lutke-ai-slop-grenades/)）。Fortune 还引用了 BetterUp Labs/Stanford 对 962 名美国办公室职员的调查：38% 的人报告收到过"工作垃圾"（workslop），每月平均花 3.4 小时修改它（C，转述）。
 
 在现代化工厂里，手榴弹不是一封邮件。它是一个 agent 在凌晨 2 点发起的、改动了持久层的 3,000 行 PR，描述里写着"所有测试通过"。这个 PR 的成本不是 token，而是资深工程师为判断"所有测试通过"到底有没有意义所需的工时。
 

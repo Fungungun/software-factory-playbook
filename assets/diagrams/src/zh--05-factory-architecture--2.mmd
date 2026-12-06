@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Plan["规划（只读）"]
+        P["规划者<br/>依赖前沿，<br/>下发工作单元"]
+        A["模块分析者 ×N<br/>规格 + 按切片判定"]
+        IO["接口负责人 ×1<br/>冻结契约"]
+    end
+    subgraph Build["编写（每单元一个写者）"]
+        R["Codemod recipe<br/>批量模式"]
+        W["实现者 ×N<br/>独立 worktree + 沙箱"]
+    end
+    subgraph Verify["验证（独立上下文）"]
+        T["等价性测试者<br/>判定基准在遗留上通过，<br/>写保护"]
+        X["跨模型评审者 ×2"]
+        J["裁判 + CI<br/>'完成'的唯一权威"]
+    end
+    A --> IO --> P
+    P -- "带判定的单元" --> R --> W
+    T -- "受保护的判定基准" --> J
+    W -- "diff + 证据" --> X --> J
+    J -- "已验证" --> MQ["合并队列"]
+    J -- "驳回 / 标记" --> P

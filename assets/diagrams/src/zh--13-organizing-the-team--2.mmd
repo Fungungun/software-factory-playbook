@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> Observe
+    Observe: 观察（只读）\n报告、状态、风险标记
+    Suggest: 建议\n起草 PR/工单，由人决定是否采纳
+    ActSandbox: 在沙箱中执行\n在自己的 worktree 中写入，由闸口裁决
+    ActMerge: 执行到合并队列\n仅限低风险等级，闸口 + 抽样审计
+    Observe --> Suggest: 4 周，≥80% 的风险标记被确认有用
+    Suggest --> ActSandbox: ≥50% 的草稿经少量修改后被采纳
+    ActSandbox --> ActMerge: 首轮闸口通过率 ≥ 目标，\n审计中 0 次篡改判定基准
+    ActMerge --> ActSandbox: 任何篡改、回退激增，\n或更换模型
+    ActSandbox --> Suggest: 更换模型后，直到重新认证

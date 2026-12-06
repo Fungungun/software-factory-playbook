@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph G1["1. 规则引擎（1980 年代–2010 年代）"]
+        R["DMS、TXL、Stratego、Rascal、KDM<br/>绞杀者模式、特征测试"]
+    end
+    subgraph G2["2. 统计与神经网络（2013–2022）"]
+        N["基于短语的 SMT、tree-to-tree、<br/>TransCoder、TransCoder-ST"]
+    end
+    subgraph G3["3. LLM + 神经符号（2023–2025）"]
+        L["AlphaTrans、VERT、Syzygy、SACTOR、<br/>Rustine；Google、Meta 规模化应用"]
+    end
+    subgraph G4["4. agent 工厂（2025–2026）"]
+        F["C 编译器、Cursor 集群、<br/>Bun、GitHub、Gas Town"]
+    end
+    NOW["当前硬约束：<br/>等价性判定基准 · 规格恢复 ·<br/>CI 容量 · 评审带宽 ·<br/>虚报完成与治理"]
+    R -- "解决：精确的语法翻译<br/>遗留：每个语言对的规则成本" --> N
+    N -- "解决：写规则的成本；以执行为指标<br/>遗留：正确性，仅限函数级" --> L
+    L -- "解决：流畅度、惯用写法、仓库级分解<br/>遗留：等价性证据，规模 >10^4 行" --> F
+    F -- "解决：数周内 10^5–10^6 行的吞吐<br/>遗留：" --> NOW

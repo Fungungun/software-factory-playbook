@@ -7,6 +7,7 @@ suggested_publish_date: 2026-12-14
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-14-86-defective-translations-their-checks-accepted.zh-CN.md) <!-- lang-switch -->
 
 # 86 Defective Translations Their Own Checks Accepted: Lessons from the C→Rust Re-Test
 

@@ -34,7 +34,7 @@ if (flag('help')) {
 }
 const LANGS = {
   en: { src: 'book/en', out: 'build/book', lang: 'en', title: 'The Software Factory: Rebuilding Legacy Systems with AI Agents' },
-  zh: { src: 'book/zh', out: 'build/book-zh', lang: 'zh-CN', title: '软件工厂：用 AI Agent 重建遗留系统' },
+  zh: { src: 'book/zh', out: 'build/book-zh', lang: 'zh-Hans', title: '软件工厂：用 AI Agent 重建遗留系统' },
 };
 const LANG = opt('lang', 'en');
 if (LANG === 'all') {

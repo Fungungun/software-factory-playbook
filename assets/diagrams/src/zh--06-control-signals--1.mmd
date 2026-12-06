@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Agent["实现者上下文"]
+        I["实现者<br/>仅限写范围"]
+    end
+    subgraph Oracle["受保护的判定基准（agent 不可写）"]
+        V["可见测试<br/>只读"]
+        H["留出测试<br/>从不展示"]
+        D["差分 harness<br/>对照遗留"]
+    end
+    subgraph Gate["合并闸门（独立）"]
+        S["静态投机检测器"]
+        R["评审者，全新上下文"]
+        J["裁判：重跑所有检查，<br/>与证据比对"]
+    end
+    I -- "diff + 证据包" --> S --> J
+    I -- "仅 diff，无对话记录" --> R --> J
+    V -. "读取" .-> I
+    V --> J
+    H --> J
+    D --> J
+    I -- "规格冲突标记" --> HU["人 / 接口负责人"]
+    J -- "已验证" --> M["合并队列"]

@@ -7,6 +7,7 @@ suggested_publish_date: 2026-12-07
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-07-verification-not-generation-is-the-bottleneck.zh-CN.md) <!-- lang-switch -->
 
 # Generation Is Cheap Now. Proving Equivalence Is Not.
 

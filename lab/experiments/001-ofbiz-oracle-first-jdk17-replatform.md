@@ -1,3 +1,5 @@
+**English** · [简体中文](001-ofbiz-oracle-first-jdk17-replatform.zh-CN.md) <!-- lang-switch -->
+
 # Experiment 001: Oracle-first re-platform of Apache OFBiz 18.12 (JDK 8 + Oracle → JDK 17 + PostgreSQL, in containers)
 
 Status: **design, not run.** Drafted 2026-12-03. All costs, durations and unit counts below are **estimates (D)** until the run reports them.

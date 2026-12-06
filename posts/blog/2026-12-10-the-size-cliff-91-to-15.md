@@ -7,6 +7,7 @@ suggested_publish_date: 2026-12-10
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-10-the-size-cliff-91-to-15.zh-CN.md) <!-- lang-switch -->
 
 # The 91% → 15% Cliff: Why Agents Fail as Projects Grow, and How to Slice Around It
 

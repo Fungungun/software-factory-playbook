@@ -1,3 +1,5 @@
+**English** · [简体中文](candidates.zh-CN.md) <!-- lang-switch -->
+
 # Lab candidates: public Java codebases for factory experiments
 
 Status: shortlist, measured 2026-12-03. Purpose: choose the codebase for Experiment 001 (see `experiments/001-ofbiz-oracle-first-jdk17-replatform.md`).

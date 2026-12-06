@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph Agents["Agent worktree（各自单写者）"]
+        A1[Agent 1 的变更]
+        A2[Agent 2 的变更]
+        A3[Agent N 的变更]
+    end
+    A1 & A2 & A3 --> PR["合并前 CI：<br/>选中的测试，<br/>带缓存的构建"]
+    PR -->|通过 + 证据| Q["合并队列<br/>（推测式批次）"]
+    PR -->|失败| Back[退回所属 agent]
+    Q --> S1["推测构建：<br/>main + c1"]
+    Q --> S2["main + c1 + c2"]
+    Q --> S3["main + c1 + c2 + c3"]
+    S1 & S2 & S3 --> Land{"最长的通过前缀<br/>落地"}
+    Land -->|已落地| Main[(main：绿)]
+    Land -->|失败的变更| Evict["逐出 + 二分，<br/>路由给所属者"]
+    Main --> Night["合并后 / 夜间：<br/>剩余测试，<br/>自动二分漏网失败"]
+    Night -->|漏网| Evict

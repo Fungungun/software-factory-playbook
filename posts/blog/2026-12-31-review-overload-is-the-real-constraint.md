@@ -8,6 +8,7 @@ note_on_date: holiday; consider moving to 2026-12-30
 evidence_checked: 2026-12-02
 main_source: research/literature-review/reports/AI software factories for legacy modernization.md
 ---
+**English** · [简体中文](2026-12-31-review-overload-is-the-real-constraint.zh-CN.md) <!-- lang-switch -->
 
 # Review Overload Is the Real Constraint. Set an Output Budget.
 

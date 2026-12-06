@@ -39,5 +39,5 @@ nav#TOC ul ul { font-size: .9em; }
 }
 
 /* Chinese edition: looser line height, no hyphenation, justify CJK text */
-html[lang="zh-CN"] body { line-height: 1.85; hyphens: none; text-align: justify; }
-html[lang="zh-CN"] em { font-style: normal; font-weight: 600; }
+html[lang^="zh"] body { line-height: 1.85; hyphens: none; text-align: justify; }
+html[lang^="zh"] em { font-style: normal; font-weight: 600; }

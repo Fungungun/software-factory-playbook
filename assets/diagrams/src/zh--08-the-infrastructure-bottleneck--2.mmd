@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph Clients["Agent worktree"]
+        W1[Worktree 1<br/>租约：心跳]
+        W2[Worktree 2<br/>租约：心跳]
+        W3[Worktree N<br/>租约已过期]
+    end
+    subgraph L3["3. 构建代理"]
+        SF["单飞（single-flight）：<br/>每个动作键只构建一次"]
+        BUD["预算：<br/>最大并发 JVM 数，<br/>内存，CPU"]
+    end
+    subgraph L2["2. 动作缓存 + 输出 CAS"]
+        AC[("动作缓存<br/>键 = 输入哈希，<br/>路径已归一化")]
+        CAS[(输出 CAS)]
+    end
+    subgraph L1["1. 输入存储"]
+        IN[("内容寻址的依赖<br/>硬链接 / reflink，<br/>同一文件系统")]
+    end
+    subgraph L4["4. 根注册表"]
+        RR[("带租约的根：<br/>worktree → lockfile 闭包<br/>+ 近期输出")]
+    end
+    subgraph L5["5. 回收器"]
+        GC["标记：存活 = 未过期根<br/>的闭包<br/>清除：先进回收站，再删除"]
+    end
+    W1 & W2 --> SF
+    SF --> BUD --> AC
+    AC --> CAS
+    W1 & W2 -.->|续约| RR
+    W3 -.->|已过期，根被移除| RR
+    W1 & W2 --> IN
+    RR --> GC
+    GC -->|不可达| CAS
+    GC -->|不可达| IN
