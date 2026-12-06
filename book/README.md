@@ -1,3 +1,5 @@
+**English** · [简体中文](README.zh-CN.md) <!-- lang-switch -->
+
 # Book: The Software Factory — draft status
 
 Thesis: **verification, not generation, now gates legacy modernization.** See `OUTLINE.md` and `WRITING-BRIEF.md`.
@@ -48,3 +50,4 @@ Output goes to `build/book/` (gitignored): `book.html` (single self-contained fi
   - `--formats html,pdf`: build only some formats.
   - `--hide-notes`: reader preview without `[AUTHOR NOTE]` / `[LAB TODO]` blocks.
   - `--src book/zh --out build/book-zh --title "..."`: build another language.
+- Chinese edition: `./build-book.sh --lang zh` builds the chapters in `book/zh/` and writes to `build/book-zh/`.
