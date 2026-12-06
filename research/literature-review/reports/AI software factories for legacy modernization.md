@@ -1,3 +1,5 @@
+**English** · [简体中文](AI%20software%20factories%20for%20legacy%20modernization.zh-CN.md) <!-- lang-switch -->
+
 # Verification, Not Generation, Now Gates Legacy Modernization
 
 As of December 2026, AI coding agents can write most of a large migration, but only when the project already has an executable oracle the agents cannot change. Two public ports of roughly 800,000 lines show this. Bun went from Zig to Rust in 11 days to merge for about $165,000 of tokens. GitHub's Copilot runtime went from TypeScript to Rust in about 14.5 weeks for about $120,000. Google's monorepo migrations, in which LLMs authored 70–87% of edits, show the same pattern. None of these cases is a 30-year, multi-million-line estate with hundreds of interdependent services moving to containers, Kubernetes, PostgreSQL or a new language. No public, independently audited modernization at that scale exists.
@@ -92,8 +94,8 @@ Microsoft's research team published the most candid capability timeline ([Micros
 | Date | State of Microsoft's translation research |
 |---|---|
 | January 2025 | Generated Rust "didn't compile" |
-| June 2025 | Code compiled but failed tests |
 | By May 2025 | "Agents had become better planners than our pipelines" |
+| June 2025 | Code compiled but failed tests |
 | September 2025 | About 30,000 lines translated correctly, "with manual guidance" |
 | February 2026 onward | Large codebases modernized "with significant automation" |
 

@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh/14-when-the-harness-dissolves.md) <!-- lang-switch -->
+
 <!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 14. When the harness dissolves into the model

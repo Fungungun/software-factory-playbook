@@ -216,3 +216,174 @@ KB-0002 里的隔离清单经得起已核实证据的检验：
 harness 的卫生和隔离同样重要。C 编译器项目使用简洁的控制台输出，并把 `ERROR` 和原因放在同一行，这样 agent grep 日志时不用读几千行就能找到原因（[Anthropic](https://www.anthropic.com/engineering/building-c-compiler)；B）。Gradle 和 Maven 默认很啰嗦。把它们包一层，让 agent 看到简短摘要和完整日志的路径。
 
 > [AUTHOR NOTE: 匿名描述你在自己的大型 Java 资产中遇到的每 agent 隔离问题（端口冲突、共享测试数据库、孤儿 JVM），以及哪种修复奏效了。]
+
+## 8.7 共享存储与租约式垃圾回收
+
+一百个 agent 各带一百份私有缓存，会在 CPU 用完之前先把磁盘耗尽。一百个 agent 共享一份没有保留策略的缓存，要么把磁盘塞满，要么在简单的 LRU 下丢掉某个活跃 agent 马上就要用的制品。作者早先的分析（KB-0002）评估过一个公开提案：为并行 agent 建一台中央"构建服务器"。结论是：问题真实存在，并且被 agent 放大了，但解决方案并不新。本节给出该设计经文献综述修正后的版本。
+
+### 这些概念早已存在
+
+提案中的每一项需求都对应一个成熟的计算机科学概念：
+
+- **共享包存储 → 内容寻址存储。** pnpm、uv、Nix 和 Cargo 早就按内容哈希存储依赖，再链接进项目。
+- **一次编译、到处复用 → 封闭的、内容寻址的构建缓存。** Bazel 的动作缓存加内容寻址存储（AC + CAS）、sccache 和 ccache，都按输入的哈希作为输出的键。
+- **由中央服务器管理生命周期 → 基于引用图的垃圾回收。** Nix 从 2004 年就这么做了：一个 store 路径只要能从某个已注册的根到达，就是活的。
+
+KB-0002 还纠正了提案中"现有缓存是'单向的'、无法管理保留"的说法。在 Bazel 的远程缓存模型里，淘汰是服务器的职责（[Bazel remote caching](https://bazel.build/remote/caching)；B，未复核）；Bazel 7.4+ 能对本地磁盘缓存做垃圾回收；Cargo 在 SQLite 里记录最后使用时间，并自动清理缓存（[Rust blog, Dec 2023](https://blog.rust-lang.org/2023/12/11/cargo-cache-cleaning.html)；B，未复核）。Buildbarn 在返回动作缓存命中之前，会检查该动作的所有输出是否仍在 CAS 中，从而避免命中指向已被淘汰的数据（[Buildbarn ADRs](https://github.com/buildbarn/bb-adrs)；B，未复核）。
+
+现有工具缺的是**按引用保留**：保留一个制品，是因为某个活跃 agent 的 worktree 还需要它，而不是因为它最近被用过。
+
+### 文献综述带来的修正
+
+文献综述（附录 A）改变了 KB-0002 中的三点：
+
+1. **飞行中去重并非完全缺失。** KB-0002 把它列为空白（二十个 agent 同时未命中缓存，全都去构建同一个东西），但据报道 BuildBuddy 的远程执行器会合并相同的飞行中动作（[BuildBuddy blog](https://www.buildbuddy.io/blog/tags/engineering)；B，厂商，未复核）。真正的空白更窄：**面向本地、多 worktree JVM 构建的 agent 感知代理**，即路径上没有远程执行器的场景。
+2. **Rust 工具并不是 KB-0002 暗示的那样。** mbx 是一个无守护进程、内容寻址的 Rust 构建缓存，它的键不包含任何特定于检出的绝对路径，因此一个 worktree 的构建能为兄弟 worktree 预热（[jdx.dev, Sep 2026](https://jdx.dev/posts/2026-09-05-introducing-mr-boxington?a=1)；B，未复核）。cargo-hauler 则是在并发的 agent 会话之间*协调*构建：有构建在进行时拒绝 `cargo clean`，把长构建变成 agent 排队等待的票据，并在构建落地前挂起该 agent 的回合。它不共享制品（[cargo-hauler README](https://cdn.jsdelivr.net/npm/cargo-hauler@0.14.1/README.md)；B，未复核）。KB-0002 中提到的第三个工具"mitts"找不到，应视为未经证实。
+3. **不存在 JVM 对应物。** 截至 2026 年 12 月，没有 cargo-hauler 的 Gradle 或 Maven 对应物，也没有跨 agent worktree 共享 JVM 缓存的基准测试。提案中"节省 80% 编译时间和磁盘"的说法仍是 D 级声称，完全取决于命中率。
+
+### 五层设计
+
+```mermaid
+flowchart TB
+    subgraph Clients["Agent worktree"]
+        W1[Worktree 1<br/>租约：心跳]
+        W2[Worktree 2<br/>租约：心跳]
+        W3[Worktree N<br/>租约已过期]
+    end
+    subgraph L3["3. 构建代理"]
+        SF["单飞（single-flight）：<br/>每个动作键只构建一次"]
+        BUD["预算：<br/>最大并发 JVM 数，<br/>内存，CPU"]
+    end
+    subgraph L2["2. 动作缓存 + 输出 CAS"]
+        AC[("动作缓存<br/>键 = 输入哈希，<br/>路径已归一化")]
+        CAS[(输出 CAS)]
+    end
+    subgraph L1["1. 输入存储"]
+        IN[("内容寻址的依赖<br/>硬链接 / reflink，<br/>同一文件系统")]
+    end
+    subgraph L4["4. 根注册表"]
+        RR[("带租约的根：<br/>worktree → lockfile 闭包<br/>+ 近期输出")]
+    end
+    subgraph L5["5. 回收器"]
+        GC["标记：存活 = 未过期根<br/>的闭包<br/>清除：先进回收站，再删除"]
+    end
+    W1 & W2 --> SF
+    SF --> BUD --> AC
+    AC --> CAS
+    W1 & W2 -.->|续约| RR
+    W3 -.->|已过期，根被移除| RR
+    W1 & W2 --> IN
+    RR --> GC
+    GC -->|不可达| CAS
+    GC -->|不可达| IN
+```
+
+*图 8-2. 修正后的五层共享构建设计。agent 为自己的根续约；回收器保留从未过期根可达的一切，其余的先移入回收区再删除。代理对飞行中的工作去重，并强制执行资源预算。*
+
+1. **输入存储。** 依赖按内容哈希存储在与 worktree 相同的文件系统上，通过硬链接或 reflink 链入，这样一百个 worktree 不会持有一百份副本。对 Java 来说，这就是 Gradle User Home 下的依赖缓存，或者前面挂一个仓库代理的本地 Maven 仓库。对 agent 而言应视为只读。
+2. **动作缓存加输出 CAS。** 输出以归一化输入的哈希为键，去掉检出路径。对 Gradle 而言，这就是完成 8.3 节可重定位性审计后的构建缓存；对 Bazel 而言就是 AC 和 CAS。遵循 Buildbarn 的规则：除非所有被引用的输出都还在，否则绝不返回动作缓存命中。
+3. **构建代理。** 每台主机一个进程，agent 通过它请求构建。它做单飞（single-flight）去重（对同一个动作键的第二个请求等待第一个，而不是再构建一次），并强制执行预算：最大并发 JVM 数、内存和 CPU。KB-0002 最犀利的一点是：**一百个并发编译器会先耗尽内存，而不是磁盘**。一个 Gradle 守护进程通常持有几 GB 的堆；一台主机上跑一百个就内存不足了。代理把"每个 agent 启动自己的守护进程"变成一个有上限的池。
+4. **带租约的根注册表。** 每个 worktree 注册一个根：它的 lockfile 闭包和近期输出。根带有一个租约，由 agent 的 harness 通过心跳续约。如果 agent 崩溃，租约过期，根随之消失。这是关键的设计选择。KB-0002 否定了客户端上报的引用计数，因为崩溃的 agent 永远不会减少计数，制品就会永远泄漏。租约——如 Java RMI 的分布式 GC 和 Network Objects 中所用——是失效安全的：崩溃的默认结果是释放，而不是泄漏。
+5. **回收器。** 用追踪式回收器，不用引用计数。存活集是所有未过期租约的根的闭包，再加一个近期窗口。其余的一切先移入回收区，宽限期过后再删除。这种两阶段删除让动作慢的 agent 还能找回刚被回收的制品。
+
+KB-0002 关于"采用还是自建"的建议也经受住了综述的检验：每个生态采用现成的缓存（多语言单体仓库用 Bazel 加本地 bazel-remote 或 Buildbarn；Gradle 用 Gradle 缓存加一个远程缓存节点；JS 和 Python 工具链用 pnpm 或 uv），只自建跨工具的根与租约注册表——这个没人卖。
+
+### 决策规则：你需要构建代理吗？
+
+只有当便宜的修复不再奏效时，才去建代理和租约注册表（阈值为 D）：
+
+- **每台主机并发 agent ≤ 8：** 每个 worktree 独立构建目录、经过可重定位性审计的共享 Gradle User Home 缓存，加上每台主机的 Gradle 守护进程数上限，通常就够了。
+- **每台主机 9–32 个 agent，或反复出现内存不足被杀：** 加一个带单飞去重和 JVM 预算的代理。加一个远程缓存节点。
+- **每台主机超过 32 个 agent，或磁盘用量无上限地增长：** 加上租约注册表和追踪式回收器，或者把构建移出主机，改用远程执行。
+
+> [LAB TODO: 在一个公开的多模块 Java 项目上，测量 4、16、64 个并发 agent 运行 `./gradlew test` 时的峰值常驻内存、磁盘增长和重复构建次数，分别在有无单飞代理和守护进程上限的条件下进行。]
+
+## 8.8 资源预算与专职基础设施团队
+
+资源预算是作用于机器的治理。给 agent 的 token 设上限的那套逻辑（第 7 章，*协调经济学*），同样适用于给它的构建设上限。工厂需要三个层级的预算：
+
+- **每个 agent：** 最大并发构建数（通常为一）、每小时最大全量套件运行次数，以及每个工作单元的 CPU 分钟预算。一个为修一个依赖而在一小时内触发二十次重型流水线的 agent（实践者文章中描述过这种模式，[Substack essay](https://shivsagarrr.substack.com/p/the-agentic-bottleneck-why-ai-coding)；D），应该撞墙并上报，而不是继续花钱。
+- **每台主机：** 最大 JVM 数、为操作系统和代理预留的内存，以及每个 worktree 的磁盘配额。
+- **每条流水线：** 每个团队或每个迁移波次每天的 runner 分钟数，与合并变更数并列报告，让每个已验证变更的成本可见。
+
+Shopify 那句"构建缓存成了一个产品"意味着它需要一个负责人。本章描述的基础设施（缓存、选择、队列、代理、环境、预算）是一个有用户、有 SLO、有值班轮换的平台。它需要一个专职团队，在工厂扩容之前就配齐；这个团队的第一个交付物，就是填上真实数字的 8.2 节容量规划工作表。第 13 章（*组织团队*）讨论这个角色。
+
+## 实战手册
+
+在把 agent 并发提升到试点规模以上之前，使用这份检查清单。
+
+**测量**
+- [ ] 已记录基线周：CI 作业数/天、runner 小时数、P50/P95 排队等待、PR 到合并时间、主干绿灯率、缓存命中率、每个 PR 的测试数。
+- [ ] 已列出每个有状态的 CI 服务，及其以每秒事件数计的实测容量。
+- [ ] 已完成容量规划工作表（8.2 节），控制平面目标为 10–25 倍。
+
+**构建**
+- [ ] Gradle 可重定位性审计通过：第二个 worktree 的构建完全走缓存。该检查在 CI 中运行。
+- [ ] 共享远程缓存已就位，并有"从干净状态重建"的对比来捕获过期命中（对 Maven 扩展必不可少）。
+- [ ] 每台主机的 Gradle 守护进程数有上限；每个 worktree 有独立的构建输出目录。
+
+**测试**
+- [ ] PR 上做测试选择；合并后或夜间运行剩余测试；每个测试在每个变更集上至少运行一次。
+- [ ] 为 agent 内循环提供确定性抽样的 `--fast` 模式。
+- [ ] 夜间失败自动二分并路由给所属工作单元；统计选择器的漏网次数。
+
+**集成**
+- [ ] 推测式合并队列，按依赖区域分区。
+- [ ] 热点文件（lockfile、迁移、依赖清单）通过单一所有者串行化。
+- [ ] 入队需要证据：CI 运行 ID、实现类 agent 的测试 diff 为空、覆盖率变化。
+
+**隔离与预算**
+- [ ] 每个 agent 独立的 worktree、端口、数据库、临时目录和容器标签；会话结束时清理孤儿进程。
+- [ ] 为无法在 agent 主机上运行的工作负载提供按会话分配的远程环境。
+- [ ] 强制执行每 agent、每主机、每流水线的预算，超限时上报而不是重试。
+- [ ] 在一台主机上共享的 agent 超过约 32 个之前，租约注册表和追踪式回收器已就位（D）。
+
+**停止条件：** 如果 P95 排队等待翻倍、主干绿灯率低于 90%、缓存命中率低于 50%，或控制平面事故间隔逐月缩短，就暂停扩容。
+
+## 要点
+
+- 2026 年的一手数据显示，agent 驱动的 CI 负载在几个月内增长一个数量级或更多：Anthropic 六个月 CI 作业涨 25 倍，Linear 测试套件翻两番，GitHub 超过 40% 的 PR 由 agent 发起。按 10–25 倍做规划。
+- 有状态的 CI 控制平面（测试选择、结果采集、合并队列状态）比 runner 集群先坏。修复寿命越来越短就是警告信号。从一开始就把它设计成无状态、可水平扩展的。
+- 对 Java 来说，最便宜的大收益是让 Gradle 或 Maven 缓存跨 agent worktree 生效。未声明的路径敏感度默认为 ABSOLUTE，会悄无声息地让共享失效。
+- 大多数构建加速数字是厂商报告的。Meta 的预测性测试选择（成本降低 2 倍，仍能捕获 >99.9% 的缺陷变更）和 Uber 的 SubmitQueue（之前绿灯率 52%；2025 年后续工作中 CI 资源减少约 53%）是经同行评审的锚点。
+- 在工厂吞吐量下，推测式合并队列是承重部件。每天一千个 30 分钟的变更不可能串行落地。
+- 共享的内容寻址存储需要按引用保留：带租约的根加追踪式回收器，而不是客户端上报的引用计数。主机上最先耗尽的资源是内存，不是磁盘。
+- 截至 2026 年 12 月，不存在 agent 感知的 JVM 构建代理，也没有共享缓存的基准测试。准备好自己构建那一层薄薄的协调层。
+
+## 来源
+
+- Anthropic, "Agentic coding is straining CI: here's how we scaled test impact analysis at Anthropic" (Sep 2026): https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
+- Anthropic, "Building a C compiler with a team of parallel Claudes" (Feb 2026): https://www.anthropic.com/engineering/building-c-compiler
+- GitHub, Octoverse 2026 (Oct 2026): https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Linear, "CI bottleneck reworked" (Sep 2026): https://linear.app/now/ci-bottleneck-reworked
+- Shopify Engineering, "Under the River" (May 2026): https://shopify.engineering/under-the-river
+- Shopify Engineering, "Remote Dev" (Oct 2026): https://shopify.engineering/remote-dev
+- Bun, "Bun in Rust" (2026): https://bun.com/blog/bun-in-rust
+- Gradle, Performance guide (9.9.0): https://docs.gradle.org/9.9.0/userguide/performance.html
+- Gradle, Build cache: https://docs.gradle.org/current/userguide/build_cache.html
+- Gradle, Build cache concepts（路径敏感度与可重定位性）: https://docs.gradle.org/current/userguide/build_cache_concepts.html
+- Develocity, Predictive Test Selection user manual (2026.2): https://docs.gradle.com/develocity/2026.2/using-develocity/predictive-test-selection/
+- Gradle, Predictive Test Selection 产品页: https://gradle.com/develocity/product/predictive-test-selection/
+- Gradle, Netflix 客户案例（厂商报告）: https://gradle.com/customers/story/netflix
+- Develocity, Maven build cache (legacy): https://docs.gradle.com/develocity/maven-build-cache
+- Apache Maven Build Cache Extension, concepts: https://maven.apache.org/extensions/maven-build-cache-extension/concepts.html
+- bazelbuild/rules_jvm_external: https://github.com/bazelbuild/rules_jvm_external
+- Bazel, Remote caching: https://bazel.build/remote/caching
+- Buildbarn ADRs: https://github.com/buildbarn/bb-adrs
+- 383 个 Bazel 项目的 CI 缓存研究，arXiv 2405.00796: https://ar5iv.arxiv.org/html/2405.00796
+- EngFlow, Iterable 案例（Jul 2026，厂商报告）: https://blog.engflow.com/2026/07/28/iterable-cuts-p90-build-time-from-42-minutes-to-17-minutes-with-engflow/
+- EngFlow, Envoy Mobile 案例（厂商报告）: https://www.engflow.com/caseStudies/envoymobile
+- Snowflake, Fast and reliable builds with Bazel: https://www.snowflake.com/en/engineering-blog/fast-reliable-builds-snowflake-bazel
+- BuildBuddy 工程博客: https://www.buildbuddy.io/blog/tags/engineering
+- Machalica et al., "Predictive Test Selection" (ICSE-SEIP 2019), arXiv 1810.05286: https://arxiv.org/abs/1810.05286
+- Ananthanarayanan et al., "Keeping Master Green at Scale" (EuroSys 2019): https://lethain.com/static/blog/2019/eurosys19uber.pdf
+- Juloori et al., "CI at Scale: Lean, Green, and Fast", arXiv 2501.03440: https://arxiv.org/abs/2501.03440v1
+- GitHub Docs, Managing a merge queue: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue
+- Bors: https://bors.tech/
+- jdx, "Introducing Mr. Boxington" (mbx, Sep 2026): https://jdx.dev/posts/2026-09-05-introducing-mr-boxington?a=1
+- cargo-hauler README (0.14.1): https://cdn.jsdelivr.net/npm/cargo-hauler@0.14.1/README.md
+- Rust blog, Cargo cache cleaning (Dec 2023): https://blog.rust-lang.org/2023/12/11/cargo-cache-cleaning.html
+- Qovery, AI DevOps 2026 (D): https://www.qovery.com/blog/ai-devops-2026-cicd-pipeline-bottleneck
+- CRECSO, AI coding agents and server requirements (D): https://www.crecso.com/journal/how-ai-coding-agents-change-cloud-server-requirements/
+- "The agentic bottleneck"（Substack 文章，D）: https://shivsagarrr.substack.com/p/the-agentic-bottleneck-why-ai-coding
+- 内部摘要 KB-0002，"Shared builds and dependency storage for many parallel coding agents"（作者笔记，经文献综述修正，见附录 A）

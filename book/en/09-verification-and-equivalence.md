@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh/09-verification-and-equivalence.md) <!-- lang-switch -->
+
 <!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 9. Verification and equivalence
