@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh/04-recovering-intent.md) <!-- lang-switch -->
+
 <!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 4. Recovering intent

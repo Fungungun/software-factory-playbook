@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh/01-the-legacy-wall.md) <!-- lang-switch -->
+
 <!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 1. The legacy wall

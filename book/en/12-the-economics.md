@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh/12-the-economics.md) <!-- lang-switch -->
+
 <!-- status: draft (edited pass 1, 2026-12-03) | needs author review -->
 
 # Chapter 12. The economics
