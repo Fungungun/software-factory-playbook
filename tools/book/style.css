@@ -3,10 +3,10 @@
 html { font-size: 17px; }
 body {
   max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem;
-  font-family: Charter, "Iowan Old Style", Georgia, "Noto Serif", "Noto Serif CJK SC", serif;
+  font-family: Charter, "Iowan Old Style", Georgia, "Noto Serif", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Zen Hei", serif;
   line-height: 1.6; color: var(--ink);
 }
-h1, h2, h3, h4 { font-family: -apple-system, "Segoe UI", Helvetica, Arial, "Noto Sans CJK SC", sans-serif; line-height: 1.25; }
+h1, h2, h3, h4 { font-family: -apple-system, "Segoe UI", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei", sans-serif; line-height: 1.25; }
 h1 { font-size: 2rem; margin-top: 3.5rem; padding-bottom: .4rem; border-bottom: 2px solid var(--ink); }
 h2 { font-size: 1.4rem; margin-top: 2.4rem; }
 h3 { font-size: 1.12rem; margin-top: 1.8rem; }
@@ -37,3 +37,7 @@ nav#TOC ul ul { font-size: .9em; }
   table, pre, img, blockquote { break-inside: avoid; }
   a { color: inherit; }
 }
+
+/* Chinese edition: looser line height, no hyphenation, justify CJK text */
+html[lang="zh-CN"] body { line-height: 1.85; hyphens: none; text-align: justify; }
+html[lang="zh-CN"] em { font-style: normal; font-weight: 600; }

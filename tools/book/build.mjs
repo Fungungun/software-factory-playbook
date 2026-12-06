@@ -6,7 +6,9 @@
 //   ./build-book.sh                        # all formats, book/en -> build/book/
 //   ./build-book.sh --formats html,pdf     # pick formats
 //   ./build-book.sh --hide-notes           # drop [AUTHOR NOTE]/[LAB TODO] blocks (reader preview)
-//   ./build-book.sh --src book/zh --out build/book-zh --title "..."   # another language
+//   ./build-book.sh --lang zh              # Chinese edition: book/zh -> build/book-zh/
+//   ./build-book.sh --lang all             # both editions
+//   ./build-book.sh --src DIR --out DIR --title "..."   # any other chapter folder
 //
 // Diagrams are cached by content hash in assets/diagrams/, so only changed diagrams re-render.
 
@@ -27,12 +29,33 @@ const opt = (name, def) => {
 };
 const flag = (name) => args.includes(`--${name}`);
 if (flag('help')) {
-  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n'));
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split("\n").slice(1, 14).join('\n'));
   process.exit(0);
 }
-const SRC = path.resolve(ROOT, opt('src', 'book/en'));
-const OUT = path.resolve(ROOT, opt('out', 'build/book'));
-const TITLE = opt('title', 'The Software Factory: Rebuilding Legacy Systems with AI Agents');
+const LANGS = {
+  en: { src: 'book/en', out: 'build/book', lang: 'en', title: 'The Software Factory: Rebuilding Legacy Systems with AI Agents' },
+  zh: { src: 'book/zh', out: 'build/book-zh', lang: 'zh-CN', title: '软件工厂：用 AI Agent 重建遗留系统' },
+};
+const LANG = opt('lang', 'en');
+if (LANG === 'all') {
+  // Build each edition in turn by re-running this script.
+  const rest = args.filter((a, i) => a !== '--lang' && args[i - 1] !== '--lang');
+  for (const l of Object.keys(LANGS)) {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--lang', l, ...rest], { stdio: 'inherit' });
+    if (r.status !== 0) process.exit(r.status ?? 1);
+  }
+  process.exit(0);
+}
+if (!LANGS[LANG]) {
+  console.error(`ERROR: unknown --lang ${LANG} (use en, zh or all)`);
+  process.exit(1);
+}
+const L = LANGS[LANG];
+const SRC = path.resolve(ROOT, opt('src', L.src));
+const OUT = path.resolve(ROOT, opt('out', L.out));
+const TITLE = opt('title', L.title);
+// Diagrams from non-English editions get a prefix so they don't overwrite the English ones.
+const DIAG_PREFIX = path.basename(SRC) === 'en' ? '' : `${path.basename(SRC)}--`;
 const FORMATS = opt('formats', 'html,pdf,epub').split(',').map((s) => s.trim());
 const HIDE_NOTES = flag('hide-notes');
 const DIAG = path.join(ROOT, 'assets', 'diagrams');
@@ -105,10 +128,12 @@ let combined = '';
 for (const file of chapters) {
   const stem = file.replace(/\.md$/, '');
   let md = fs.readFileSync(path.join(SRC, file), 'utf8');
+  // Drop the language-switcher line (it links between repo pages, not book pages).
+  md = md.split('\n').filter((l) => !l.includes('<!-- lang-switch -->')).join('\n');
   let n = 0;
   md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, code) => {
     n++;
-    const svg = renderDiagram(`${stem}--${n}`, code);
+    const svg = renderDiagram(`${DIAG_PREFIX}${stem}--${n}`, code);
     return `![](${svg})`;
   });
   if (HIDE_NOTES) md = stripNotes(md);
@@ -124,7 +149,8 @@ fs.writeFileSync(bookMd, combined);
 const css = path.join(HERE, 'style.css');
 // GitHub-flavoured Markdown without TeX math, so dollar amounts stay literal.
 const FROM = 'gfm-tex_math_dollars' + (spawnSync('pandoc', ['--list-extensions=gfm']).stdout.toString().includes('tex_math_gfm') ? '-tex_math_gfm' : '');
-const meta = ['--metadata', `title=${TITLE}`, '--metadata', `date=${new Date().toISOString().slice(0, 10)}`];
+const meta = ['--metadata', `title=${TITLE}`, '--metadata', `lang=${L.lang}`,
+  '--metadata', `date=${new Date().toISOString().slice(0, 10)}`];
 const pandoc = (a) => {
   try { execFileSync('pandoc', a, { stdio: ['ignore', 'inherit', 'inherit'] }); }
   catch { die(`pandoc failed: pandoc ${a.join(' ')}`); }
